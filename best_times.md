@@ -15,7 +15,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `clip` | common | — | 0.010 (20.03×) | — | 3.005 (2.33×) | — |
 | `conv1d` | common | — | 0.137 (2.40×) | — | 5.011 (1.39×) | — |
 | `conv2d` | common | — | 3.517 (0.82×) | — | 8.748 (1.24×) | — |
-| `conv2d_mish_mish` | common | — | 5.833 (1.08×) | — | 11.556 (33.23×) | — |
+| `conv2d_mish_mish` | common | — | 5.713 (1.09×) | — | 11.556 (33.23×) | — |
 | `conv2d_relu_bias` | common | — | 518.741 (0.02×) | — | 11.406 (7.45×) | — |
 | `conv3d` | common | — | 15.365 (0.46×) | — | 118.961 (0.20×) | — |
 | `conv3d_div_pool_sum` | common | — | 46.736 (0.17×) | — | 189.517 (0.55×) | — |
@@ -24,9 +24,9 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `conv_transpose2d` | common | — | 8.878 (0.16×) | — | 13.143 (0.61×) | — |
 | `conv_transpose2d_clamp_scale_div` | common | — | 160.275 (0.04×) | — | 11.533 (25.92×) | — |
 | `conv_transpose2d_sub_tanh` | common | — | 9.610 (0.23×) | — | 11.537 (9.01×) | — |
-| `conv_transpose3d_norm_pool_gelu` | common | — | 0.674 (0.87×) | — | 3.186 (4.08×) | — |
+| `conv_transpose3d_norm_pool_gelu` | common | — | 0.393 (0.92×) | — | 3.186 (4.08×) | — |
 | `cosine_similarity` | common | — | 0.069 (11.29×) | — | 8.038 (4.98×) | — |
-| `cumprod` | common | — | 0.078 (5.16×) | — | 4.019 (1.99×) | — |
+| `cumprod` | common | — | 0.058 (5.07×) | — | 4.019 (1.99×) | — |
 | `cumsum` | common | — | 0.097 (3.07×) | — | 10.899 (0.73×) | — |
 | `cumsum_exclusive` | common | — | 0.059 (7.32×) | — | 11.014 (1.82×) | — |
 | `cumsum_reverse` | common | — | 0.054 (6.90×) | — | 8.021 (1.99×) | — |
@@ -103,7 +103,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `masked_softmax` | standard | — | 0.134 (3.36×) | — | 33.997 (0.85×) | — |
 | `matmul_gelu_softmax` | standard | — | 0.044 (6.19×) | — | 3.014 (4.67×) | — |
 | `mul_gelu` | standard | — | 0.006 (32.16×) | — | — | — |
-| `mul_relu` | standard | — | 0.006 (26.25×) | — | — | — |
+| `mul_relu` | standard | — | 0.006 (26.08×) | — | — | — |
 | `mul_silu` | standard | — | 0.003 (60.40×) | — | — | — |
 | `nll_loss` | standard | — | 0.069 (6.03×) | — | 28.993 (0.83×) | — |
 | `residual_add` | standard | — | 0.140 (2.80×) | — | 6.998 (3.43×) | — |
@@ -112,7 +112,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `rope_embedding` | standard | — | 0.005 (68.88×) | — | 2.997 (5.00×) | — |
 | `scaled_dot_product` | standard | — | 0.153 (1.93×) | — | 0.060 (116.55×) | — |
 | `silu_linear` | standard | — | 1.156 (6.92×) | — | 20.066 (1.20×) | — |
-| `silu_residual` | standard | — | 0.006 (28.50×) | — | — | — |
+| `silu_residual` | standard | — | 0.006 (28.12×) | — | — | — |
 | `softmax_attention` | standard | — | 0.033 (11.20×) | — | 12.002 (1.49×) | — |
 | `swiglu` | standard | — | 0.051 (5.00×) | — | 9.993 (1.70×) | — |
 | `alexnet` | full | — | 0.191 (1.57×) | — | 3.146 (7.63×) | — |
