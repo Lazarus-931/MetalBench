@@ -40,7 +40,7 @@ kernel void cumprod_f32(
     }
     threadgroup_barrier(mem_flags::mem_threadgroup);
 
-    // Correct cross-simd prefix: use exclusive product from simd 0..sg-1
+    // Cross-simd prefix: exclusive product over simdgroups 0..sg-1.
     float thread_excl_in_simd = (sl == 0) ? 1.0f : simd_prefix_exclusive_product(lp.w);
     float thread_offset = tg_totals[sg] * thread_excl_in_simd;
 

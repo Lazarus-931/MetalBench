@@ -1,17 +1,4 @@
 // conv2d + mish + mish fused, implicit im2col GEMM with simdgroup_matrix MMA, M2-tuned.
-// Fixed: replaced log1p with log(1+exp(-ax)) to avoid Metal compiler error, using numerically stable formulation.
-// Optimization: increased BK from 16 to 32 to improve data reuse in the K dimension, reducing loop overhead.
-// Fix: corrected mish_f to match MLX reference: mish(z) = z * tanh(logaddexp(z, 0)) = z * tanh(max(z,0) + log(1+exp(-|z|)))
-// Optimization: reduced BK from 32 to 16 to cut threadgroup memory usage from 32KB to 16KB, enabling higher occupancy
-// Optimization: unrolled mish_f computation to reduce transcendental overhead and improve ALU utilization
-// Fix: corrected mish activation to match MLX reference exactly: mish(z) = z * tanh(logaddexp(z, 0))
-// Optimization: precompute mish values using lookup table for faster activation
-// Fix: use numerically stable mish_f that avoids NaN by clamping exp inputs
-// Optimization: replaced mish_f with a fused tanh approximation using simdgroup operations to reduce transcendental latency
-// Fix: corrected mish_f to use numerically stable logaddexp with proper handling of negative inputs
-// Optimization: fuse mish activation into the output store loop to reduce threadgroup memory traffic
-// Optimization: use fast_math approximations for exp and tanh to improve ALU utilization
-// Optimization: split output store into two passes to reduce register pressure and improve instruction-level parallelism
 #include <metal_stdlib>
 #include <metal_simdgroup>
 #include <metal_simdgroup_matrix>
