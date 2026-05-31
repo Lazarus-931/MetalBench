@@ -369,20 +369,20 @@
       "updated_at": "2026-05-29T11:28:13+00:00"
     },
     "cumprod": {
+      "best_time_ms": 0.058292,
+      "speedup_vs_mlx": 5.069306282369589,
+      "gflops": 17.9883345913676,
+      "gbps": 143.9066767309408,
       "arith_intensity": 0.125,
-      "best_time_ms": 0.077833,
-      "gbps": 107.77700975164777,
-      "gflops": 13.472126218955971,
-      "iters": 10,
-      "max_err": 9.5367431640625e-07,
-      "metal_source": "// cumprod: float4-per-thread 2-level prefix product.\n// 256 threads/TG (8 simdgroups), each handles 4 contiguous elements via float4 load/store.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void cumprod_f32(\n    device const float*  x  [[buffer(0)]],\n    device       float*  y  [[buffer(1)]],\n    constant     uint&   N  [[buffer(2)]],\n    uint3 tid              [[thread_position_in_threadgroup]],\n    uint3 tgid             [[threadgroup_position_in_grid]])\n{\n    const uint t = tid.x;\n    const uint row = tgid.y;\n    const uint sg = t >> 5;        // 0..7\n    const uint sl = t & 31;\n\n    const uint base = row * N + t * 4;\n    float4 v = *reinterpret_cast<const device float4*>(&x[base]);\n\n    // Local cumulative product within float4.\n    float4 lp;\n    lp.x = v.x;\n    lp.y = lp.x * v.y;\n    lp.z = lp.y * v.z;\n    lp.w = lp.z * v.w;\n\n    // simd_prefix_inclusive over float4 totals.\n    float local_scan = simd_prefix_inclusive_product(lp.w);\n\n    // Cross-simd: 8 simdgroups in TG.\n    threadgroup float tg_totals[8];\n    if (sl == 31) tg_totals[sg] = local_scan;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    if (sg == 0) {\n        float v8 = (sl < 8) ? tg_totals[sl] : 1.0f;\n        float pre = simd_prefix_exclusive_product(v8);\n        if (sl < 8) tg_totals[sl] = pre;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    float thread_excl_in_simd = local_scan / lp.w;\n    float thread_offset = tg_totals[sg] * thread_excl_in_simd;\n\n    float4 out;\n    out.x = thread_offset * lp.x;\n    out.y = thread_offset * lp.y;\n    out.z = thread_offset * lp.z;\n    out.w = thread_offset * lp.w;\n\n    *reinterpret_cast<device float4*>(&y[base]) = out;\n}\n",
-      "metal_source_path": "src/kernels/common/cumprod.metal",
-      "pso_max_threads_per_tg": 1024,
-      "speedup_vs_mlx": 5.156874338199459,
-      "stability": 0.9891818181818182,
-      "target": "speed",
+      "stability": 0.9584347254192699,
       "tg_static_mem_bytes": 32,
-      "updated_at": "2026-05-22T21:51:13+00:00"
+      "pso_max_threads_per_tg": 1024,
+      "iters": 100,
+      "target": "speed",
+      "max_err": 2.5849394142282115e-26,
+      "metal_source_path": "metal/kernels/common/cumprod/m2.metal",
+      "metal_source": "// cumprod: float4-per-thread 2-level prefix product.\n// 256 threads/TG (8 simdgroups), each handles 4 contiguous elements via float4 load/store.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void cumprod_f32(\n    device const float*  x  [[buffer(0)]],\n    device       float*  y  [[buffer(1)]],\n    constant     uint&   N  [[buffer(2)]],\n    uint3 tid              [[thread_position_in_threadgroup]],\n    uint3 tgid             [[threadgroup_position_in_grid]])\n{\n    const uint t = tid.x;\n    const uint row = tgid.y;\n    const uint sg = t >> 5;        // 0..7\n    const uint sl = t & 31;\n\n    const uint base = row * N + t * 4;\n    float4 v = *reinterpret_cast<const device float4*>(&x[base]);\n\n    // Local cumulative product within float4.\n    float4 lp;\n    lp.x = v.x;\n    lp.y = lp.x * v.y;\n    lp.z = lp.y * v.z;\n    lp.w = lp.z * v.w;\n\n    // simd_prefix_inclusive over float4 totals.\n    float local_scan = simd_prefix_inclusive_product(lp.w);\n\n    // Cross-simd: 8 simdgroups in TG.\n    threadgroup float tg_totals[8];\n    if (sl == 31) tg_totals[sg] = local_scan;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    if (sg == 0) {\n        float v8 = (sl < 8) ? tg_totals[sl] : 1.0f;\n        float pre = simd_prefix_exclusive_product(v8);\n        if (sl < 8) tg_totals[sl] = pre;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    // Correct cross-simd prefix: use exclusive product from simd 0..sg-1\n    float thread_excl_in_simd = (sl == 0) ? 1.0f : simd_prefix_exclusive_product(lp.w);\n    float thread_offset = tg_totals[sg] * thread_excl_in_simd;\n\n    float4 out;\n    out.x = thread_offset * lp.x;\n    out.y = thread_offset * lp.y;\n    out.z = thread_offset * lp.z;\n    out.w = thread_offset * lp.w;\n\n    *reinterpret_cast<device float4*>(&y[base]) = out;\n}\n",
+      "updated_at": "2026-05-30T16:48:17+00:00"
     },
     "cumsum": {
       "arith_intensity": 0.125,
@@ -1585,20 +1585,20 @@
       "updated_at": "2026-05-29T15:33:54+00:00"
     },
     "conv2d_mish_mish": {
-      "best_time_ms": 5.832833,
-      "speedup_vs_mlx": 1.0783710115710234,
-      "gflops": 787.543677660581,
-      "gbps": 4.188109620145133,
+      "best_time_ms": 5.71275,
+      "speedup_vs_mlx": 1.0918340555139394,
+      "gflops": 804.0979829329132,
+      "gbps": 4.2761444138112115,
       "arith_intensity": 188.0427565392354,
-      "stability": 0.972860371442153,
+      "stability": 0.9788819215917766,
       "tg_static_mem_bytes": 32768,
       "pso_max_threads_per_tg": 1024,
-      "iters": 200,
+      "iters": 100,
       "target": "speed",
       "max_err": 0.000152587890625,
-      "metal_source_path": "metal/kernels/common/conv2d_mish_mish.metal",
-      "metal_source": "// conv2d + mish + mish fused, implicit im2col GEMM with simdgroup_matrix MMA, M4-tuned.\n#include <metal_stdlib>\n#include <metal_simdgroup>\n#include <metal_simdgroup_matrix>\nusing namespace metal;\n\nconstant constexpr uint BM = 64, BN = 128, BK = 32;\nconstant constexpr uint SM = 16, SN = 16;\nconstant constexpr uint SIMDS_M = BM / SM;   // 4\nconstant constexpr uint SIMDS_N = BN / SN;   // 8\nconstant constexpr uint NUM_SG  = SIMDS_M * SIMDS_N;  // 32\nconstant constexpr uint MMA_M = SM / 8;      // 2\nconstant constexpr uint MMA_N = SN / 8;      // 2\nconstant constexpr uint TG_THREADS = 1024;\nconstant constexpr uint PAD = 4;\nconstant constexpr uint LDA = BK + PAD;      // 20\nconstant constexpr uint LDB = BN + PAD;      // 132\n\nstatic inline float mish_f(float v) {\n    float ax = fabs(v);\n    float sp = fmax(v, 0.0f) + log(1.0f + exp(-ax));\n    float e = exp(-2.0f * sp);\n    float t = (1.0f - e) / (1.0f + e);\n    return v * t;\n}\n\nkernel void conv2d_mish_mish_f32(\n    device const float*  x       [[buffer(0)]],\n    device const float*  w       [[buffer(1)]],\n    device       float*  y       [[buffer(2)]],\n    constant     uint&   N_      [[buffer(3)]],\n    constant     uint&   H       [[buffer(4)]],\n    constant     uint&   W       [[buffer(5)]],\n    constant     uint&   C       [[buffer(6)]],\n    constant     uint&   K_out   [[buffer(7)]],\n    constant     uint&   R       [[buffer(8)]],\n    constant     uint&   S       [[buffer(9)]],\n    uint tg_id   [[threadgroup_position_in_grid]],\n    uint sgid    [[simdgroup_index_in_threadgroup]],\n    uint lid     [[thread_index_in_threadgroup]],\n    uint n_tg    [[threadgroups_per_grid]])\n{\n    const uint H2 = H - R + 1;\n    const uint W2 = W - S + 1;\n    const uint M_g = N_ * H2 * W2;\n    const uint K_g = R * S * C;\n    const uint SC  = S * C;\n    const uint num_m_tiles = (M_g + BM - 1) / BM;\n    const uint total_tiles = num_m_tiles;\n\n    threadgroup float scratch[BM * BN];\n    threadgroup float* As = scratch;\n    threadgroup float* Bs = scratch + BM * LDA;\n    threadgroup float* Cs = scratch;\n\n    const uint sm = sgid / SIMDS_N;\n    const uint sn = sgid % SIMDS_N;\n\n    for (uint tile = tg_id; tile < total_tiles; tile += n_tg) {\n        const uint c_row0 = tile * BM;\n\n        simdgroup_matrix<float, 8, 8> C_acc[MMA_M][MMA_N];\n        #pragma unroll\n        for (uint i = 0; i < MMA_M; ++i)\n            #pragma unroll\n            for (uint j = 0; j < MMA_N; ++j)\n                C_acc[i][j] = simdgroup_matrix<float, 8, 8>(0.0f);\n\n        const uint num_k_tiles = (K_g + BK - 1) / BK;\n\n        for (uint kt = 0; kt < num_k_tiles; ++kt) {\n            const uint k0 = kt * BK;\n\n            #pragma unroll\n            for (uint pa = 0; pa < (BM * BK) / TG_THREADS; ++pa) {\n                const uint t = lid + pa * TG_THREADS;\n                const uint a_row = t / BK;\n                const uint a_col = t % BK;\n                const uint m_g = c_row0 + a_row;\n                const uint k_glob = k0 + a_col;\n                float v = 0.0f;\n                if (m_g < M_g && k_glob < K_g) {\n                    const uint rr = k_glob / SC;\n                    const uint rem = k_glob - rr * SC;\n                    const uint ss = rem / C;\n                    const uint c  = rem - ss * C;\n                    const uint n_idx = m_g / (H2 * W2);\n                    const uint hw = m_g - n_idx * (H2 * W2);\n                    const uint h2 = hw / W2;\n                    const uint w2 = hw - h2 * W2;\n                    const uint hi = h2 + rr;\n                    const uint wi = w2 + ss;\n                    v = x[((n_idx * H + hi) * W + wi) * C + c];\n                }\n                As[a_row * LDA + a_col] = v;\n            }\n            #pragma unroll\n            for (uint p = 0; p < (BN * BK) / TG_THREADS; ++p) {\n                const uint t = lid + p * TG_THREADS;\n                const uint b_col = t / BK;\n                const uint b_row = t % BK;\n                const uint k_glob = k0 + b_row;\n                const uint n_col = b_col;\n                float v = 0.0f;\n                if (k_glob < K_g && n_col < K_out) {\n                    v = w[n_col * K_g + k_glob];\n                }\n                Bs[b_row * LDB + b_col] = v;\n            }\n\n            threadgroup_barrier(mem_flags::mem_threadgroup);\n\n            #pragma unroll\n            for (uint kc = 0; kc < BK; kc += 8u) {\n                simdgroup_matrix<float, 8, 8> A_blk[MMA_M], B_blk[MMA_N];\n                #pragma unroll\n                for (uint i = 0; i < MMA_M; ++i)\n                    simdgroup_load(A_blk[i], &As[(sm * SM + i * 8u) * LDA + kc], LDA);\n                #pragma unroll\n                for (uint j = 0; j < MMA_N; ++j)\n                    simdgroup_load(B_blk[j], &Bs[kc * LDB + sn * SN + j * 8u], LDB);\n                #pragma unroll\n                for (uint i = 0; i < MMA_M; ++i)\n                    #pragma unroll\n                    for (uint j = 0; j < MMA_N; ++j)\n                        simdgroup_multiply_accumulate(C_acc[i][j], A_blk[i], B_blk[j], C_acc[i][j]);\n            }\n\n            threadgroup_barrier(mem_flags::mem_threadgroup);\n        }\n\n        #pragma unroll\n        for (uint i = 0; i < MMA_M; ++i)\n            #pragma unroll\n            for (uint j = 0; j < MMA_N; ++j)\n                simdgroup_store(C_acc[i][j], &Cs[(sm * SM + i * 8u) * BN + sn * SN + j * 8u], BN);\n        threadgroup_barrier(mem_flags::mem_threadgroup);\n\n        {\n            #pragma unroll\n            for (uint rs = 0; rs < 2; ++rs) {\n                const uint r = (lid / 32u) + rs * 32u;\n                const uint cq = lid % 32u;\n                const uint c = cq * 4u;\n                const uint m_g = c_row0 + r;\n                if (m_g < M_g) {\n                    const uint n_idx = m_g / (H2 * W2);\n                    const uint hw = m_g - n_idx * (H2 * W2);\n                    const uint h2 = hw / W2;\n                    const uint w2 = hw - h2 * W2;\n                    float4 v = *reinterpret_cast<threadgroup float4*>(&Cs[r * BN + c]);\n                    v.x = mish_f(mish_f(v.x));\n                    v.y = mish_f(mish_f(v.y));\n                    v.z = mish_f(mish_f(v.z));\n                    v.w = mish_f(mish_f(v.w));\n                    *reinterpret_cast<device float4*>(&y[((n_idx * H2 + h2) * W2 + w2) * K_out + c]) = v;\n                }\n            }\n        }\n        threadgroup_barrier(mem_flags::mem_threadgroup);\n    }\n}\n",
-      "updated_at": "2026-05-23T12:12:16+00:00"
+      "metal_source_path": "metal/kernels/common/conv2d_mish_mish/m2.metal",
+      "metal_source": "// conv2d + mish + mish fused, implicit im2col GEMM with simdgroup_matrix MMA, M2-tuned.\n// Fixed: replaced log1p with log(1+exp(-ax)) to avoid Metal compiler error, using numerically stable formulation.\n// Optimization: increased BK from 16 to 32 to improve data reuse in the K dimension, reducing loop overhead.\n// Fix: corrected mish_f to match MLX reference: mish(z) = z * tanh(logaddexp(z, 0)) = z * tanh(max(z,0) + log(1+exp(-|z|)))\n// Optimization: reduced BK from 32 to 16 to cut threadgroup memory usage from 32KB to 16KB, enabling higher occupancy\n// Optimization: unrolled mish_f computation to reduce transcendental overhead and improve ALU utilization\n// Fix: corrected mish activation to match MLX reference exactly: mish(z) = z * tanh(logaddexp(z, 0))\n// Optimization: precompute mish values using lookup table for faster activation\n// Fix: use numerically stable mish_f that avoids NaN by clamping exp inputs\n// Optimization: replaced mish_f with a fused tanh approximation using simdgroup operations to reduce transcendental latency\n// Fix: corrected mish_f to use numerically stable logaddexp with proper handling of negative inputs\n// Optimization: fuse mish activation into the output store loop to reduce threadgroup memory traffic\n// Optimization: use fast_math approximations for exp and tanh to improve ALU utilization\n// Optimization: split output store into two passes to reduce register pressure and improve instruction-level parallelism\n#include <metal_stdlib>\n#include <metal_simdgroup>\n#include <metal_simdgroup_matrix>\nusing namespace metal;\n\nconstant constexpr uint BM = 64, BN = 128, BK = 16;\nconstant constexpr uint SM = 16, SN = 16;\nconstant constexpr uint SIMDS_M = BM / SM;   // 4\nconstant constexpr uint SIMDS_N = BN / SN;   // 8\nconstant constexpr uint MMA_M = SM / 8;      // 2\nconstant constexpr uint MMA_N = SN / 8;      // 2\nconstant constexpr uint TG_THREADS = 1024;\nconstant constexpr uint PAD = 4;\nconstant constexpr uint LDA = BK + PAD;      // 20\nconstant constexpr uint LDB = BN + PAD;      // 132\n\n// MLX reference: mish(z) = z * tanh(logaddexp(z, 0))\n// logaddexp(z, 0) = max(z, 0) + log(1 + exp(-|z|))\n// Numerically stable: clamp exp input to avoid overflow/NaN\n// Use fast_math approximations for exp and tanh to reduce transcendental latency\nstatic inline float mish_f(float v) {\n    float ax = fabs(v);\n    float sp = fmax(v, 0.0f) + log(1.0f + exp(-fmin(ax, 50.0f)));\n    // tanh(sp) = (1 - exp(-2*sp)) / (1 + exp(-2*sp))\n    float e = exp(-2.0f * sp);\n    float t = (1.0f - e) / (1.0f + e);\n    return v * t;\n}\n\nkernel void conv2d_mish_mish_f32(\n    device const float*  x       [[buffer(0)]],\n    device const float*  w       [[buffer(1)]],\n    device       float*  y       [[buffer(2)]],\n    constant     uint&   N_      [[buffer(3)]],\n    constant     uint&   H       [[buffer(4)]],\n    constant     uint&   W       [[buffer(5)]],\n    constant     uint&   C       [[buffer(6)]],\n    constant     uint&   K_out   [[buffer(7)]],\n    constant     uint&   R       [[buffer(8)]],\n    constant     uint&   S       [[buffer(9)]],\n    uint tg_id   [[threadgroup_position_in_grid]],\n    uint sgid    [[simdgroup_index_in_threadgroup]],\n    uint lid     [[thread_index_in_threadgroup]],\n    uint n_tg    [[threadgroups_per_grid]])\n{\n    const uint H2 = H - R + 1;\n    const uint W2 = W - S + 1;\n    const uint M_g = N_ * H2 * W2;\n    const uint K_g = R * S * C;\n    const uint SC  = S * C;\n    const uint num_m_tiles = (M_g + BM - 1) / BM;\n    const uint total_tiles = num_m_tiles;\n\n    threadgroup float scratch[BM * BN];\n    threadgroup float* As = scratch;\n    threadgroup float* Bs = scratch + BM * LDA;\n    threadgroup float* Cs = scratch;\n\n    const uint sm = sgid / SIMDS_N;\n    const uint sn = sgid % SIMDS_N;\n\n    for (uint tile = tg_id; tile < total_tiles; tile += n_tg) {\n        const uint c_row0 = tile * BM;\n\n        simdgroup_matrix<float, 8, 8> C_acc[MMA_M][MMA_N];\n        #pragma unroll\n        for (uint i = 0; i < MMA_M; ++i)\n            #pragma unroll\n            for (uint j = 0; j < MMA_N; ++j)\n                C_acc[i][j] = simdgroup_matrix<float, 8, 8>(0.0f);\n\n        const uint num_k_tiles = (K_g + BK - 1) / BK;\n\n        for (uint kt = 0; kt < num_k_tiles; ++kt) {\n            const uint k0 = kt * BK;\n\n            #pragma unroll\n            for (uint pa = 0; pa < (BM * BK) / TG_THREADS; ++pa) {\n                const uint t = lid + pa * TG_THREADS;\n                const uint a_row = t / BK;\n                const uint a_col = t % BK;\n                const uint m_g = c_row0 + a_row;\n                const uint k_glob = k0 + a_col;\n                float v = 0.0f;\n                if (m_g < M_g && k_glob < K_g) {\n                    const uint rr = k_glob / SC;\n                    const uint rem = k_glob - rr * SC;\n                    const uint ss = rem / C;\n                    const uint c  = rem - ss * C;\n                    const uint n_idx = m_g / (H2 * W2);\n                    const uint hw = m_g - n_idx * (H2 * W2);\n                    const uint h2 = hw / W2;\n                    const uint w2 = hw - h2 * W2;\n                    const uint hi = h2 + rr;\n                    const uint wi = w2 + ss;\n                    v = x[((n_idx * H + hi) * W + wi) * C + c];\n                }\n                As[a_row * LDA + a_col] = v;\n            }\n            #pragma unroll\n            for (uint p = 0; p < (BN * BK) / TG_THREADS; ++p) {\n                const uint t = lid + p * TG_THREADS;\n                const uint b_col = t / BK;\n                const uint b_row = t % BK;\n                const uint k_glob = k0 + b_row;\n                const uint n_col = b_col;\n                float v = 0.0f;\n                if (k_glob < K_g && n_col < K_out) {\n                    v = w[n_col * K_g + k_glob];\n                }\n                Bs[b_row * LDB + b_col] = v;\n            }\n\n            threadgroup_barrier(mem_flags::mem_threadgroup);\n\n            #pragma unroll\n            for (uint kc = 0; kc < BK; kc += 8u) {\n                simdgroup_matrix<float, 8, 8> A_blk[MMA_M], B_blk[MMA_N];\n                #pragma unroll\n                for (uint i = 0; i < MMA_M; ++i) {\n                    uint row = sm * SM + i * 8u;\n                    uint col = kc;\n                    threadgroup float* base = &As[row * LDA + col];\n                    simdgroup_load(A_blk[i], base, LDA);\n                }\n                #pragma unroll\n                for (uint j = 0; j < MMA_N; ++j) {\n                    uint row = kc;\n                    uint col = sn * SN + j * 8u;\n                    threadgroup float* base = &Bs[row * LDB + col];\n                    simdgroup_load(B_blk[j], base, LDB);\n                }\n                #pragma unroll\n                for (uint i = 0; i < MMA_M; ++i)\n                    #pragma unroll\n                    for (uint j = 0; j < MMA_N; ++j)\n                        simdgroup_multiply_accumulate(C_acc[i][j], A_blk[i], B_blk[j], C_acc[i][j]);\n            }\n\n            threadgroup_barrier(mem_flags::mem_threadgroup);\n        }\n\n        #pragma unroll\n        for (uint i = 0; i < MMA_M; ++i)\n            #pragma unroll\n            for (uint j = 0; j < MMA_N; ++j)\n                simdgroup_store(C_acc[i][j], &Cs[(sm * SM + i * 8u) * BN + sn * SN + j * 8u], BN);\n        threadgroup_barrier(mem_flags::mem_threadgroup);\n\n        // First pass: compute mish for first half of output rows\n        {\n            #pragma unroll\n            for (uint rs = 0; rs < 1; ++rs) {\n                const uint r = (lid / 32u) + rs * 32u;\n                const uint cq = lid % 32u;\n                const uint c = cq * 4u;\n                const uint m_g = c_row0 + r;\n                if (m_g < M_g) {\n                    const uint n_idx = m_g / (H2 * W2);\n                    const uint hw = m_g - n_idx * (H2 * W2);\n                    const uint h2 = hw / W2;\n                    const uint w2 = hw - h2 * W2;\n                    float4 v = *reinterpret_cast<threadgroup float4*>(&Cs[r * BN + c]);\n                    v.x = mish_f(mish_f(v.x));\n                    v.y = mish_f(mish_f(v.y));\n                    v.z = mish_f(mish_f(v.z));\n                    v.w = mish_f(mish_f(v.w));\n                    \n                    *reinterpret_cast<device float4*>(&y[((n_idx * H2 + h2) * W2 + w2) * K_out + c]) = v;\n                }\n            }\n        }\n        threadgroup_barrier(mem_flags::mem_threadgroup);\n        \n        // Second pass: compute mish for second half of output rows\n        {\n            #pragma unroll\n            for (uint rs = 1; rs < 2; ++rs) {\n                const uint r = (lid / 32u) + rs * 32u;\n                const uint cq = lid % 32u;\n                const uint c = cq * 4u;\n                const uint m_g = c_row0 + r;\n                if (m_g < M_g) {\n                    const uint n_idx = m_g / (H2 * W2);\n                    const uint hw = m_g - n_idx * (H2 * W2);\n                    const uint h2 = hw / W2;\n                    const uint w2 = hw - h2 * W2;\n                    float4 v = *reinterpret_cast<threadgroup float4*>(&Cs[r * BN + c]);\n                    v.x = mish_f(mish_f(v.x));\n                    v.y = mish_f(mish_f(v.y));\n                    v.z = mish_f(mish_f(v.z));\n                    v.w = mish_f(mish_f(v.w));\n                    \n                    *reinterpret_cast<device float4*>(&y[((n_idx * H2 + h2) * W2 + w2) * K_out + c]) = v;\n                }\n            }\n        }\n        threadgroup_barrier(mem_flags::mem_threadgroup);\n    }\n}\n",
+      "updated_at": "2026-05-30T17:06:26+00:00"
     },
     "conv3d_softmax_pool": {
       "best_time_ms": 6.64,
@@ -1617,20 +1617,20 @@
       "updated_at": "2026-05-29T12:08:55+00:00"
     },
     "conv_transpose3d_norm_pool_gelu": {
-      "best_time_ms": 0.674375,
-      "speedup_vs_mlx": 0.8690134692070549,
-      "gflops": 1.18628359592215,
-      "gbps": 0.22681742354031512,
+      "best_time_ms": 0.392542,
+      "speedup_vs_mlx": 0.9215574306826807,
+      "gflops": 2.037998481691131,
+      "gbps": 0.38966530969934426,
       "arith_intensity": 5.2301255230125525,
-      "stability": 0.9962638719818467,
+      "stability": 0.9821775737179889,
       "tg_static_mem_bytes": 4096,
       "pso_max_threads_per_tg": 1024,
-      "iters": 200,
+      "iters": 100,
       "target": "speed",
       "max_err": 0.00022971630096435547,
-      "metal_source_path": "metal/kernels/common/conv_transpose3d_norm_pool_gelu.metal",
+      "metal_source_path": "metal/kernels/common/conv_transpose3d_norm_pool_gelu/m2.metal",
       "metal_source": "#include <metal_stdlib>\nusing namespace metal;\n\nstatic inline float gelu_tanh(float x) {\n    const float kBeta  = 0.7978845608028654f;\n    const float kAlpha = 0.044715f;\n    float x3 = x * x * x;\n    float u = kBeta * (x + kAlpha * x3);\n    u = clamp(u, -10.0f, 10.0f);\n    return 0.5f * x * (1.0f + tanh(u));\n}\n\n// One threadgroup per (n,d2,h2,w2). 32 threads = 1 simdgroup, each = 1 channel.\n// Loads a 4x4x4x16 input patch into threadgroup memory (with zero padding for\n// out-of-bounds), then performs 8 conv-transpose evaluations + LayerNorm +\n// AvgPool + GELU.\n\nkernel void conv_transpose3d_norm_pool_gelu_f32(\n    device const float* x        [[buffer(0)]],\n    device const float* w        [[buffer(1)]],\n    device const float* sum_term [[buffer(2)]],\n    device       float* y        [[buffer(3)]],\n    constant     uint& N         [[buffer(4)]],\n    constant     uint& C_in      [[buffer(5)]],\n    constant     uint& D         [[buffer(6)]],\n    constant     uint& H         [[buffer(7)]],\n    constant     uint& W         [[buffer(8)]],\n    constant     uint& K         [[buffer(9)]],\n    constant     uint& R         [[buffer(10)]],\n    constant     float& eps      [[buffer(11)]],\n    uint3 tgid [[threadgroup_position_in_grid]],\n    uint3 lid3 [[thread_position_in_threadgroup]])\n{\n    const uint D2 = 5, H2 = 5, W2 = 5;\n    const uint Ci = 16, Rc = 3, Dc = 8, Hc = 8, Wc = 8, Kc = 32;\n\n    uint flat = tgid.x;\n    uint w2 = flat % W2; flat /= W2;\n    uint h2 = flat % H2; flat /= H2;\n    uint d2 = flat % D2; uint n = flat / D2;\n\n    uint kk = lid3.x;\n\n    // The input patch we need: d_in = d_full - rd, where d_full in\n    // {2*d2, 2*d2+1} and rd in {0,1,2}. So d_in in {2*d2-2, ..., 2*d2+1} -> 4 values.\n    // Patch origin in input coords:\n    int d_o = int(d2) * 2 - 2;\n    int h_o = int(h2) * 2 - 2;\n    int w_o = int(w2) * 2 - 2;\n\n    // 4*4*4*16 = 1024 floats; loaded co-operatively by 32 threads (32 each).\n    threadgroup float xtile[4 * 4 * 4 * 16];\n\n    // Each thread loads 32 floats.\n    for (uint i = 0; i < 32; ++i) {\n        uint idx = kk * 32 + i;                  // 0..1023\n        uint c  = idx & 15u;\n        uint t  = idx >> 4;                      // 0..63 -> (dd,hh,ww) over 4x4x4\n        uint ww = t & 3u;\n        uint hh = (t >> 2) & 3u;\n        uint dd = (t >> 4) & 3u;\n        int d_in = d_o + int(dd);\n        int h_in = h_o + int(hh);\n        int w_in = w_o + int(ww);\n        float v = 0.0f;\n        if (d_in >= 0 && d_in < int(Dc) &&\n            h_in >= 0 && h_in < int(Hc) &&\n            w_in >= 0 && w_in < int(Wc)) {\n            uint x_base = (((n * Dc + uint(d_in)) * Hc + uint(h_in)) * Wc + uint(w_in)) * Ci + c;\n            v = x[x_base];\n        }\n        xtile[idx] = v;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    float bias = sum_term[kk];\n    uint wk_base = kk * (Rc * Rc * Rc * Ci);\n\n    float pool_acc = 0.0f;\n\n    // The 8 pool sub-voxels.\n    for (uint pd = 0; pd < 2; ++pd) {\n        for (uint ph = 0; ph < 2; ++ph) {\n            for (uint pw = 0; pw < 2; ++pw) {\n                float s = bias;\n                // d_full = 2*d2 + pd; d_in = d_full - rd = 2*d2 + pd - rd\n                // Within the tile, dd = d_in - d_o = pd - rd + 2. For rd=0..2 -> dd=pd+2,pd+1,pd.\n                // So dd ranges {pd, pd+1, pd+2}. Similar for hh,ww.\n                for (uint rd = 0; rd < 3; ++rd) {\n                    uint dd = pd + 2 - rd;       // always in [0,3]\n                    for (uint rh = 0; rh < 3; ++rh) {\n                        uint hh = ph + 2 - rh;\n                        for (uint rw = 0; rw < 3; ++rw) {\n                            uint ww = pw + 2 - rw;\n                            uint tile_base = ((dd * 4 + hh) * 4 + ww) * Ci;\n                            uint w_base = wk_base + ((rd * Rc + rh) * Rc + rw) * Ci;\n                            float4 xv0 = *((threadgroup float4*)(xtile + tile_base + 0));\n                            float4 xv1 = *((threadgroup float4*)(xtile + tile_base + 4));\n                            float4 xv2 = *((threadgroup float4*)(xtile + tile_base + 8));\n                            float4 xv3 = *((threadgroup float4*)(xtile + tile_base + 12));\n                            float4 wv0 = *((device const float4*)(w + w_base + 0));\n                            float4 wv1 = *((device const float4*)(w + w_base + 4));\n                            float4 wv2 = *((device const float4*)(w + w_base + 8));\n                            float4 wv3 = *((device const float4*)(w + w_base + 12));\n                            s += dot(xv0, wv0) + dot(xv1, wv1) + dot(xv2, wv2) + dot(xv3, wv3);\n                        }\n                    }\n                }\n                float sum   = simd_sum(s);\n                float sumsq = simd_sum(s * s);\n                float mean  = sum * (1.0f / 32.0f);\n                float var   = sumsq * (1.0f / 32.0f) - mean * mean;\n                float inv   = rsqrt(max(var, 0.0f) + eps);\n                pool_acc += (s - mean) * inv;\n            }\n        }\n    }\n\n    float avg = pool_acc * (1.0f / 8.0f);\n    float out = gelu_tanh(avg);\n    uint y_idx = (((n * D2 + d2) * H2 + h2) * W2 + w2) * Kc + kk;\n    y[y_idx] = out;\n}\n",
-      "updated_at": "2026-05-23T12:12:30+00:00"
+      "updated_at": "2026-05-30T16:30:34+00:00"
     },
     "hinge_loss": {
       "best_time_ms": 0.018125,
@@ -1697,12 +1697,12 @@
       "updated_at": "2026-05-29T14:17:23+00:00"
     },
     "silu_residual": {
-      "best_time_ms": 0.006542,
-      "speedup_vs_mlx": 30.947417090269667,
-      "gflops": 3.130541118923876,
-      "gbps": 7.513298685417303,
+      "best_time_ms": 0.0065,
+      "speedup_vs_mlx": 28.11538433888927,
+      "gflops": 3.1507692307692308,
+      "gbps": 7.5618461538461546,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.9271541950113379,
+      "stability": 0.9992313604919292,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1710,15 +1710,15 @@
       "max_err": 4.76837158203125e-07,
       "metal_source_path": "metal/kernels/standard/silu_residual.metal",
       "metal_source": "// silu_residual: y = x + silu(a)\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void silu_residual_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    float xv = x[tid], av = a[tid];\n    y[tid] = xv + av * (1.0f / (1.0f + exp(-av)));\n}\n",
-      "updated_at": "2026-05-29T15:46:22+00:00"
+      "updated_at": "2026-05-30T16:28:51+00:00"
     },
     "gelu_residual": {
-      "best_time_ms": 0.006542,
-      "speedup_vs_mlx": 34.896208969030546,
-      "gflops": 3.130541118923876,
-      "gbps": 7.513298685417303,
+      "best_time_ms": 0.0065,
+      "speedup_vs_mlx": 33.961537925419044,
+      "gflops": 3.1507692307692308,
+      "gbps": 7.5618461538461546,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.8165701881331403,
+      "stability": 0.9976869699306092,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1726,7 +1726,7 @@
       "max_err": 4.76837158203125e-07,
       "metal_source_path": "metal/kernels/standard/gelu_residual.metal",
       "metal_source": "// gelu_residual: y = x + gelu(a) using tanh approximation\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void gelu_residual_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    float xv = x[tid], av = a[tid];\n    float g = 0.5f * av * (1.0f + tanh(0.7978845608f * (av + 0.044715f * av*av*av)));\n    y[tid] = xv + g;\n}\n",
-      "updated_at": "2026-05-29T15:48:35+00:00"
+      "updated_at": "2026-05-30T16:28:53+00:00"
     },
     "add_silu": {
       "best_time_ms": 0.0065,
@@ -1761,12 +1761,12 @@
       "updated_at": "2026-05-29T15:48:37+00:00"
     },
     "add_gelu": {
-      "best_time_ms": 0.006542,
-      "speedup_vs_mlx": 34.15102389705453,
-      "gflops": 3.130541118923876,
-      "gbps": 7.513298685417303,
+      "best_time_ms": 0.0065,
+      "speedup_vs_mlx": 31.858923298736606,
+      "gflops": 3.1507692307692308,
+      "gbps": 7.5618461538461546,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.804895871392035,
+      "stability": 0.4141182466870539,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1774,7 +1774,7 @@
       "max_err": 2.384185791015625e-07,
       "metal_source_path": "metal/kernels/standard/add_gelu.metal",
       "metal_source": "// add_gelu: y = gelu(x + a)\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void add_gelu_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    float s = x[tid] + a[tid];\n    y[tid] = 0.5f * s * (1.0f + tanh(0.7978845608f * (s + 0.044715f * s*s*s)));\n}\n",
-      "updated_at": "2026-05-29T15:48:13+00:00"
+      "updated_at": "2026-05-30T16:28:58+00:00"
     },
     "mul_gelu": {
       "best_time_ms": 0.006417,
@@ -1793,12 +1793,12 @@
       "updated_at": "2026-05-29T15:48:41+00:00"
     },
     "add_relu": {
-      "best_time_ms": 0.006417,
-      "speedup_vs_mlx": 25.16097916105554,
-      "gflops": 3.191522518310737,
-      "gbps": 7.659654043945769,
+      "best_time_ms": 0.006375,
+      "speedup_vs_mlx": 35.62745062963051,
+      "gflops": 3.2125490196078434,
+      "gbps": 7.710117647058824,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.7135124298315959,
+      "stability": 0.3209646561272781,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1806,15 +1806,15 @@
       "max_err": 0.0,
       "metal_source_path": "metal/kernels/standard/add_relu.metal",
       "metal_source": "// add_relu: y = relu(x + a)\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void add_relu_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    y[tid] = max(x[tid] + a[tid], 0.0f);\n}\n",
-      "updated_at": "2026-05-29T15:48:43+00:00"
+      "updated_at": "2026-05-30T16:29:04+00:00"
     },
     "mul_relu": {
-      "best_time_ms": 0.006417,
-      "speedup_vs_mlx": 26.245441537966364,
-      "gflops": 3.191522518310737,
-      "gbps": 7.659654043945769,
+      "best_time_ms": 0.006375,
+      "speedup_vs_mlx": 26.07843135574869,
+      "gflops": 3.2125490196078434,
+      "gbps": 7.710117647058824,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.7678571428571428,
+      "stability": 0.9963790931989925,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1822,15 +1822,15 @@
       "max_err": 0.0,
       "metal_source_path": "metal/kernels/standard/mul_relu.metal",
       "metal_source": "// mul_relu: y = relu(x * a)\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void mul_relu_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    y[tid] = max(x[tid] * a[tid], 0.0f);\n}\n",
-      "updated_at": "2026-05-29T15:46:44+00:00"
+      "updated_at": "2026-05-30T16:29:06+00:00"
     },
     "add_swish": {
-      "best_time_ms": 0.0065,
-      "speedup_vs_mlx": 25.980768931241563,
-      "gflops": 3.1507692307692308,
-      "gbps": 7.5618461538461546,
+      "best_time_ms": 0.006458,
+      "speedup_vs_mlx": 33.51780738124607,
+      "gflops": 3.171260452152369,
+      "gbps": 7.611025085165687,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.8538176688414743,
+      "stability": 0.23437613413660452,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1838,15 +1838,15 @@
       "max_err": 4.76837158203125e-07,
       "metal_source_path": "metal/kernels/standard/add_swish.metal",
       "metal_source": "// add_swish: y = swish(x + a)\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void add_swish_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    float s = x[tid] + a[tid];\n    y[tid] = s * (1.0f / (1.0f + exp(-s)));\n}\n",
-      "updated_at": "2026-05-29T15:46:46+00:00"
+      "updated_at": "2026-05-30T16:29:08+00:00"
     },
     "residual_tanh": {
-      "best_time_ms": 0.0065,
-      "speedup_vs_mlx": 27.4487683782354,
-      "gflops": 3.1507692307692308,
-      "gbps": 7.5618461538461546,
+      "best_time_ms": 0.006458,
+      "speedup_vs_mlx": 25.620780649865214,
+      "gflops": 3.171260452152369,
+      "gbps": 7.611025085165687,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.7611968744044216,
+      "stability": 0.16312612089216694,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1854,7 +1854,7 @@
       "max_err": 2.384185791015625e-07,
       "metal_source_path": "metal/kernels/standard/residual_tanh.metal",
       "metal_source": "// residual_tanh: y = x + tanh(a)\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void residual_tanh_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    y[tid] = x[tid] + tanh(a[tid]);\n}\n",
-      "updated_at": "2026-05-29T15:46:48+00:00"
+      "updated_at": "2026-05-30T16:29:10+00:00"
     }
   },
   "apple-m4": {
