@@ -1,20 +1,20 @@
 {
   "apple-m2": {
     "abs": {
+      "best_time_ms": 0.010375,
+      "speedup_vs_mlx": 21.34939745427614,
+      "gflops": 25.26689156626506,
+      "gbps": 202.13513253012047,
       "arith_intensity": 0.125,
-      "best_time_ms": 0.0175,
-      "gbps": 119.83725714285713,
-      "gflops": 14.97965714285714,
-      "iters": 20,
-      "max_err": 0.0,
-      "metal_source": "#include <metal_stdlib>\nusing namespace metal;\n\nkernel void abs_f32(\n    device const float*  x         [[buffer(0)]],\n    device       float*  y         [[buffer(1)]],\n    constant     uint&   N         [[buffer(2)]],\n    constant     uint&   grid_size [[buffer(3)]],\n    uint  tid                     [[thread_position_in_grid]])\n{\n    for (uint i = tid; i < N; i += grid_size) {\n        y[i] = fabs(x[i]);\n    }\n}\n",
-      "metal_source_path": "src/kernels/common/abs.metal",
-      "pso_max_threads_per_tg": 1024,
-      "speedup_vs_mlx": 454.6309721523097,
-      "stability": 0.015364610998778838,
-      "target": "speed",
+      "stability": 0.8411025537089583,
       "tg_static_mem_bytes": 0,
-      "updated_at": "2026-05-22T19:51:20+00:00"
+      "pso_max_threads_per_tg": 1024,
+      "iters": 200,
+      "target": "speed",
+      "max_err": 0.0,
+      "metal_source_path": "metal/kernels/common/abs.metal",
+      "metal_source": "#include <metal_stdlib>\nusing namespace metal;\n\nkernel void abs_f32(\n    device const float*  x         [[buffer(0)]],\n    device       float*  y         [[buffer(1)]],\n    constant     uint&   N         [[buffer(2)]],\n    constant     uint&   grid_size [[buffer(3)]],\n    uint  tid                     [[thread_position_in_grid]])\n{\n    for (uint i = tid; i < N; i += grid_size) {\n        y[i] = fabs(x[i]);\n    }\n}\n",
+      "updated_at": "2026-05-31T05:15:08+00:00"
     },
     "add_norm": {
       "best_time_ms": 0.137708,
@@ -161,12 +161,12 @@
       "updated_at": "2026-05-21T16:39:46+00:00"
     },
     "bias_add": {
-      "best_time_ms": 0.054583,
-      "speedup_vs_mlx": 5.003096845964058,
-      "gflops": 19.21066998882436,
-      "gbps": 153.7604015902387,
+      "best_time_ms": 0.053625,
+      "speedup_vs_mlx": 5.498051286256049,
+      "gflops": 19.5538648018648,
+      "gbps": 156.50730069930069,
       "arith_intensity": 0.12493899463152758,
-      "stability": 0.9537480342477721,
+      "stability": 0.958119673390627,
       "tg_static_mem_bytes": 4096,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -174,7 +174,7 @@
       "max_err": 0.0,
       "metal_source_path": "metal/kernels/standard/bias_add.metal",
       "metal_source": "// bias_add: y[r, c] = x[r, c] + b[c]. float4 grid-stride loop with cached bias.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void bias_add_f32(\n    device const float*  X        [[buffer(0)]],\n    device const float*  B        [[buffer(1)]],\n    device       float*  Y        [[buffer(2)]],\n    constant     uint&   N_total  [[buffer(3)]],\n    constant     uint&   C        [[buffer(4)]],\n    constant     uint&   grid_size [[buffer(5)]],\n    uint tid                       [[thread_position_in_grid]],\n    uint lid                       [[thread_position_in_threadgroup]],\n    uint tg_size                   [[threads_per_threadgroup]])\n{\n    threadgroup float bias_tg[1024];\n    for (uint i = lid; i < C; i += tg_size) bias_tg[i] = B[i];\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    const uint n4 = N_total >> 2;\n    const uint Cmask = C - 1;\n    for (uint i = tid; i < n4; i += grid_size) {\n        uint base = i << 2;\n        float4 x = *reinterpret_cast<const device float4*>(&X[base]);\n        float4 b = *reinterpret_cast<const threadgroup float4*>(&bias_tg[base & Cmask]);\n        *reinterpret_cast<device float4*>(&Y[base]) = x + b;\n    }\n}\n",
-      "updated_at": "2026-05-23T04:56:13+00:00"
+      "updated_at": "2026-05-31T05:14:18+00:00"
     },
     "bias_gelu": {
       "best_time_ms": 0.05075,
@@ -337,12 +337,12 @@
       "updated_at": "2026-05-22T14:07:14+00:00"
     },
     "cosine_similarity": {
-      "best_time_ms": 0.068792,
-      "speedup_vs_mlx": 11.285236654924594,
-      "gflops": 76.21351319920922,
-      "gbps": 122.00116292592162,
+      "best_time_ms": 0.068708,
+      "speedup_vs_mlx": 11.766591966533623,
+      "gflops": 76.30668917738836,
+      "gbps": 122.1503172847412,
       "arith_intensity": 0.6246949731576379,
-      "stability": 0.7523842855892905,
+      "stability": 0.9707399087299907,
       "tg_static_mem_bytes": 384,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -350,7 +350,7 @@
       "max_err": 2.9802322387695312e-08,
       "metal_source_path": "metal/kernels/common/cosine_similarity/m2.metal",
       "metal_source": "// cosine_similarity: x\u00b7y / (|x| * |y|) per row. Single simd_sum reduction with threadgroup memory.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void cosine_similarity_f32(\n    device const float*  x   [[buffer(0)]],\n    device const float*  y   [[buffer(1)]],\n    device       float*  out [[buffer(2)]],\n    constant     uint&   D   [[buffer(3)]],\n    uint3 tid               [[thread_position_in_threadgroup]],\n    uint3 tgid              [[threadgroup_position_in_grid]])\n{\n    const uint t = tid.x;\n    const uint row = tgid.y;\n    const uint off = row * D;\n    const uint sg = t >> 5;\n\n    float xi = x[off + t];\n    float yi = y[off + t];\n    float dot_v = xi * yi;\n    float sq_x  = xi * xi;\n    float sq_y  = yi * yi;\n\n    float dot_sum  = simd_sum(dot_v);\n    float sq_x_sum = simd_sum(sq_x);\n    float sq_y_sum = simd_sum(sq_y);\n\n    threadgroup float tg_dot[32], tg_sqx[32], tg_sqy[32];\n    if ((t & 31) == 0) {\n        tg_dot[sg] = dot_sum;\n        tg_sqx[sg] = sq_x_sum;\n        tg_sqy[sg] = sq_y_sum;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    if (t < 32) {\n        float d = tg_dot[t], sx = tg_sqx[t], sy = tg_sqy[t];\n        for (uint s = 16; s > 0; s >>= 1) {\n            d  += simd_shuffle_down(d,  s);\n            sx += simd_shuffle_down(sx, s);\n            sy += simd_shuffle_down(sy, s);\n        }\n        if (t == 0) {\n            float eps = 1e-8f;\n            out[row] = d / (sqrt(sx) * sqrt(sy) + eps);\n        }\n    }\n}\n",
-      "updated_at": "2026-05-29T12:01:21+00:00"
+      "updated_at": "2026-05-31T05:15:13+00:00"
     },
     "cross_entropy_loss": {
       "best_time_ms": 0.090375,
@@ -497,20 +497,20 @@
       "updated_at": "2026-05-21T18:06:50+00:00"
     },
     "elu": {
+      "best_time_ms": 0.010875,
+      "speedup_vs_mlx": 22.45204630254329,
+      "gflops": 120.52597701149425,
+      "gbps": 192.8415632183908,
       "arith_intensity": 0.625,
-      "best_time_ms": 0.016333,
-      "gbps": 128.39968162615563,
-      "gflops": 80.24980101634728,
-      "iters": 20,
-      "max_err": 1.1920928955078125e-07,
-      "metal_source": "// elu: x if x>0 else \u03b1*(exp(x)-1). 1024 thr/tg, float4, grid-stride.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void elu_f32(\n    device const float*  x         [[buffer(0)]],\n    device       float*  y         [[buffer(1)]],\n    constant     uint&   N         [[buffer(2)]],\n    constant     uint&   grid_size [[buffer(3)]],\n    constant     float&  alpha     [[buffer(4)]],\n    uint  tid                     [[thread_position_in_grid]])\n{\n    const uint n4 = N / 4;\n    for (uint i = tid; i < n4; i += grid_size) {\n        float4 v = *reinterpret_cast<const device float4*>(&x[i * 4]);\n        float4 neg = alpha * (exp(min(v, float4(0.0f))) - 1.0f);\n        float4 out = select(neg, v, v > 0.0f);\n        *reinterpret_cast<device float4*>(&y[i * 4]) = out;\n    }\n    for (uint i = n4 * 4 + tid; i < N; i += grid_size) {\n        float v = x[i];\n        y[i] = v > 0.0f ? v : alpha * (exp(v) - 1.0f);\n    }\n}\n",
-      "metal_source_path": "src/kernels/common/elu.metal",
-      "pso_max_threads_per_tg": 1024,
-      "speedup_vs_mlx": 486.4334179431625,
-      "stability": 0.02260660384670754,
-      "target": "speed",
+      "stability": 0.8542141230068336,
       "tg_static_mem_bytes": 0,
-      "updated_at": "2026-05-22T19:52:00+00:00"
+      "pso_max_threads_per_tg": 1024,
+      "iters": 200,
+      "target": "speed",
+      "max_err": 1.1920928955078125e-07,
+      "metal_source_path": "metal/kernels/common/elu.metal",
+      "metal_source": "// elu: x if x>0 else \u03b1*(exp(x)-1). 1024 thr/tg, float4, grid-stride.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void elu_f32(\n    device const float*  x         [[buffer(0)]],\n    device       float*  y         [[buffer(1)]],\n    constant     uint&   N         [[buffer(2)]],\n    constant     uint&   grid_size [[buffer(3)]],\n    constant     float&  alpha     [[buffer(4)]],\n    uint  tid                     [[thread_position_in_grid]])\n{\n    const uint n4 = N / 4;\n    for (uint i = tid; i < n4; i += grid_size) {\n        float4 v = *reinterpret_cast<const device float4*>(&x[i * 4]);\n        float4 neg = alpha * (exp(min(v, float4(0.0f))) - 1.0f);\n        float4 out = select(neg, v, v > 0.0f);\n        *reinterpret_cast<device float4*>(&y[i * 4]) = out;\n    }\n    for (uint i = n4 * 4 + tid; i < N; i += grid_size) {\n        float v = x[i];\n        y[i] = v > 0.0f ? v : alpha * (exp(v) - 1.0f);\n    }\n}\n",
+      "updated_at": "2026-05-31T05:15:17+00:00"
     },
     "embedding": {
       "arith_intensity": 0.0,
@@ -625,12 +625,12 @@
       "updated_at": "2026-05-21T19:11:12+00:00"
     },
     "group_norm": {
-      "best_time_ms": 0.02325,
-      "speedup_vs_mlx": 18.616473103212492,
-      "gflops": 180.40017204301077,
-      "gbps": 180.40017204301077,
+      "best_time_ms": 0.023125,
+      "speedup_vs_mlx": 18.439610878861433,
+      "gflops": 181.37530810810813,
+      "gbps": 181.37530810810813,
       "arith_intensity": 1.0,
-      "stability": 0.9367068208371944,
+      "stability": 0.9180959186914404,
       "tg_static_mem_bytes": 256,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -638,7 +638,7 @@
       "max_err": 9.5367431640625e-07,
       "metal_source_path": "metal/kernels/standard/group_norm/m2.metal",
       "metal_source": "// group_norm: normalize per-sample per-group over (CG, H, W) where CG = C/G.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void group_norm_f32(\n    device const float*  X       [[buffer(0)]],\n    device       float*  Y       [[buffer(1)]],\n    constant     uint&   N       [[buffer(2)]],\n    constant     uint&   C       [[buffer(3)]],\n    constant     uint&   H       [[buffer(4)]],\n    constant     uint&   W       [[buffer(5)]],\n    constant     uint&   G       [[buffer(6)]],\n    constant     float&  eps     [[buffer(7)]],\n    uint3 tid3                  [[thread_position_in_threadgroup]],\n    uint3 tgid                  [[threadgroup_position_in_grid]])\n{\n    const uint TG = 1024;\n    const uint tid = tid3.x;\n    const uint ng  = tgid.y;     // 0 .. N*G - 1\n    const uint n   = ng / G;\n    const uint g   = ng % G;\n    const uint CG  = C / G;\n    const uint block = CG * H * W;\n    device const float* base_in  = X + (n * C + g * CG) * H * W;\n    device       float* base_out = Y + (n * C + g * CG) * H * W;\n\n    // First pass: compute sum and sumsq using float4 vectorized loads\n    float sum = 0.0f, sumsq = 0.0f;\n    const uint block4 = block / 4;\n    for (uint i = tid; i < block4; i += TG) {\n        float4 v = *((device const float4*)&base_in[i * 4]);\n        sum   += v.x + v.y + v.z + v.w;\n        sumsq += v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w;\n    }\n    // Handle remaining elements (0-3)\n    for (uint i = block4 * 4 + tid; i < block; i += TG) {\n        float v = base_in[i];\n        sum   += v;\n        sumsq += v * v;\n    }\n    sum   = simd_sum(sum);\n    sumsq = simd_sum(sumsq);\n\n    threadgroup float tg_s[32], tg_q[32];\n    uint sg = tid >> 5;\n    if ((tid & 31) == 0) { tg_s[sg] = sum; tg_q[sg] = sumsq; }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    if (tid < 32) {\n        sum   = tg_s[tid];\n        sumsq = tg_q[tid];\n        for (uint s = 16; s > 0; s >>= 1) {\n            sum   += simd_shuffle_down(sum,   s);\n            sumsq += simd_shuffle_down(sumsq, s);\n        }\n        if (tid == 0) { tg_s[0] = sum; tg_q[0] = sumsq; }\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    float mean = tg_s[0] / float(block);\n    float var  = max(tg_q[0] / float(block) - mean * mean, 0.0f);\n    float inv  = rsqrt(var + eps);\n    // Second pass: normalize using float4 vectorized stores\n    for (uint i = tid; i < block4; i += TG) {\n        float4 v = *((device const float4*)&base_in[i * 4]);\n        float4 out;\n        out.x = (v.x - mean) * inv;\n        out.y = (v.y - mean) * inv;\n        out.z = (v.z - mean) * inv;\n        out.w = (v.w - mean) * inv;\n        *((device float4*)&base_out[i * 4]) = out;\n    }\n    for (uint i = block4 * 4 + tid; i < block; i += TG)\n        base_out[i] = (base_in[i] - mean) * inv;\n}\n",
-      "updated_at": "2026-05-29T11:36:51+00:00"
+      "updated_at": "2026-05-31T05:07:59+00:00"
     },
     "hardsigmoid": {
       "arith_intensity": 0.375,
@@ -721,20 +721,20 @@
       "updated_at": "2026-05-29T11:37:28+00:00"
     },
     "kl_div_loss": {
+      "best_time_ms": 0.136083,
+      "speedup_vs_mlx": 7.308348545881037,
+      "gflops": 23.116245232688872,
+      "gbps": 92.46498093075549,
       "arith_intensity": 0.25,
-      "best_time_ms": 0.155625,
-      "gbps": 80.85405301204818,
-      "gflops": 20.213513253012046,
-      "iters": 50,
-      "max_err": 1.9073486328125e-06,
-      "metal_source": "#include <metal_stdlib>\nusing namespace metal;\n\nkernel void kl_div_loss_f32(\n    device const float*  log_pred  [[buffer(0)]],\n    device const float*  target    [[buffer(1)]],\n    device       float*  y         [[buffer(2)]],\n    constant     uint&   N         [[buffer(3)]],\n    constant     uint&   grid_size [[buffer(4)]],\n    uint  tid                     [[thread_position_in_grid]])\n{\n    for (uint i = tid; i < N; i += grid_size) {\n        float t = fabs(target[i]) + 1e-6f;\n        float lp = -fabs(log_pred[i]);\n        y[i] = t * (log(t) - lp);\n    }\n}\n",
-      "metal_source_path": "src/kernels/common/kl_div_loss.metal",
-      "pso_max_threads_per_tg": 1024,
-      "speedup_vs_mlx": 51.386608745917734,
-      "stability": 0.8937955512672514,
-      "target": "speed",
+      "stability": 0.9957341255323197,
       "tg_static_mem_bytes": 0,
-      "updated_at": "2026-05-22T18:26:24+00:00"
+      "pso_max_threads_per_tg": 1024,
+      "iters": 200,
+      "target": "speed",
+      "max_err": 1.9073486328125e-06,
+      "metal_source_path": "metal/kernels/common/kl_div_loss/m2.metal",
+      "metal_source": "// kl_div_loss M2 variant.\n\n#include <metal_stdlib>\nusing namespace metal;\n\n[[max_total_threads_per_threadgroup(1024)]]\nkernel void kl_div_loss_f32(\n    device const float*  log_pred  [[buffer(0)]],\n    device const float*  target    [[buffer(1)]],\n    device       float*  y         [[buffer(2)]],\n    constant     uint&   N         [[buffer(3)]],\n    constant     uint&   grid_size [[buffer(4)]],\n    uint  tid                     [[thread_position_in_grid]])\n{\n    const uint N4 = N >> 2;\n    device const float4* lp4 = reinterpret_cast<device const float4*>(log_pred);\n    device const float4* t4  = reinterpret_cast<device const float4*>(target);\n    device       float4* y4  = reinterpret_cast<device       float4*>(y);\n\n    const uint stride = grid_size;\n\n    uint i = tid;\n    for (; i < N4; i += stride) {\n        float4 t  = fabs(t4[i]) + float4(1e-6f);\n        float4 lp = -fabs(lp4[i]);\n        float4 lg;\n        lg.x = fast::log(t.x);\n        lg.y = fast::log(t.y);\n        lg.z = fast::log(t.z);\n        lg.w = fast::log(t.w);\n        y4[i] = t * (lg - lp);\n    }\n\n    // Tail when N is not a multiple of 4. Hot path is N=1M (divisible).\n    if ((N & 3u) != 0u) {\n        const uint tail_start = N4 << 2;\n        for (uint j = tail_start + tid; j < N; j += stride) {\n            float t  = fabs(target[j]) + 1e-6f;\n            float lp = -fabs(log_pred[j]);\n            y[j] = t * (fast::log(t) - lp);\n        }\n    }\n}\n",
+      "updated_at": "2026-05-31T05:15:03+00:00"
     },
     "l1_norm": {
       "arith_intensity": 0.4995121951219512,
@@ -865,12 +865,12 @@
       "updated_at": "2026-05-23T05:34:26+00:00"
     },
     "log_softmax": {
-      "best_time_ms": 0.0835,
-      "speedup_vs_mlx": 3.8078802161638117,
-      "gflops": 62.788982035928136,
-      "gbps": 100.46237125748502,
+      "best_time_ms": 0.083375,
+      "speedup_vs_mlx": 3.6067047122882667,
+      "gflops": 62.883118440779604,
+      "gbps": 100.61298950524736,
       "arith_intensity": 0.625,
-      "stability": 0.9555087655055615,
+      "stability": 0.9945011689489004,
       "tg_static_mem_bytes": 256,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -878,7 +878,7 @@
       "max_err": 1.9073486328125e-06,
       "metal_source_path": "metal/kernels/standard/log_softmax/m2.metal",
       "metal_source": "// log_softmax: y = x - logsumexp(x). One TG per row. C == TG == 1024.\n// 32 simdgroups; two-stage reduce via threadgroup scratch.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void log_softmax_f32(\n    device const float*  X       [[buffer(0)]],\n    device       float*  Y       [[buffer(1)]],\n    constant     uint&   C       [[buffer(2)]],\n    uint3 tid3                  [[thread_position_in_threadgroup]],\n    uint3 tgid                  [[threadgroup_position_in_grid]])\n{\n    const uint tid = tid3.x;\n    const uint row = tgid.y;\n    const uint lane = tid & 31u;\n    const uint sg = tid >> 5;\n    device const float* xr = X + row * C;\n    device       float* yr = Y + row * C;\n\n    threadgroup float scratch_max[32];\n    threadgroup float scratch_sum[32];\n\n    float v = xr[tid];\n\n    // Row max\n    float mx = simd_max(v);\n    if (lane == 0) scratch_max[sg] = mx;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    float row_max = simd_max(scratch_max[lane]);\n\n    // Row sum of exp (separate scratch -> no barrier needed between writes)\n    float e = fast::exp(v - row_max);\n    float sum = simd_sum(e);\n    if (lane == 0) scratch_sum[sg] = sum;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    float row_sum = simd_sum(scratch_sum[lane]);\n\n    float lse = row_max + fast::log(row_sum);\n    yr[tid] = v - lse;\n}\n",
-      "updated_at": "2026-05-29T11:37:04+00:00"
+      "updated_at": "2026-05-31T05:07:39+00:00"
     },
     "log_softmax_cross_entropy": {
       "best_time_ms": 0.093875,
@@ -1137,12 +1137,12 @@
       "updated_at": "2026-05-21T19:07:55+00:00"
     },
     "nll_loss": {
-      "best_time_ms": 0.068875,
-      "speedup_vs_mlx": 6.033873000434057,
-      "gflops": 30.448667876588022,
-      "gbps": 121.85414156079854,
+      "best_time_ms": 0.067667,
+      "speedup_vs_mlx": 6.382357719072554,
+      "gflops": 30.99224141752996,
+      "gbps": 124.02949739163846,
       "arith_intensity": 0.24987798926305516,
-      "stability": 0.9012810950156376,
+      "stability": 0.8619780387760821,
       "tg_static_mem_bytes": 32,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1150,7 +1150,7 @@
       "max_err": 1.52587890625e-05,
       "metal_source_path": "metal/kernels/standard/nll_loss/m2.metal",
       "metal_source": "// nll_loss: per-row -sum(y_onehot * log_probs). Output (N,).\n// Optimized: float4 vector loads, 256 active threads handle 4 elements each,\n// single-simdgroup-per-row final reduction across 8 subgroup partials.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void nll_loss_f32(\n    device const float*  LP       [[buffer(0)]],\n    device const float*  Yh       [[buffer(1)]],\n    device       float*  out      [[buffer(2)]],\n    constant     uint&   N        [[buffer(3)]],\n    constant     uint&   C        [[buffer(4)]],\n    uint3 tid3                   [[thread_position_in_threadgroup]],\n    uint3 tgid                   [[threadgroup_position_in_grid]])\n{\n    const uint tid  = tid3.x;\n    const uint row  = tgid.y;\n    const uint lane = tid & 31u;\n    const uint sgid = tid >> 5;\n\n    threadgroup float reduce[8];\n\n    float partial = 0.0f;\n    if (tid < 256u) {\n        const uint base = row * C + (tid << 2);\n        device const float4* lpp = reinterpret_cast<device const float4*>(LP + base);\n        device const float4* yhp = reinterpret_cast<device const float4*>(Yh + base);\n        float4 lv = *lpp;\n        float4 yv = *yhp;\n        float4 prod = lv * yv;\n        partial = -(prod.x + prod.y + prod.z + prod.w);\n    }\n\n    float sg_sum = simd_sum(partial);\n    if (tid < 256u && lane == 0u) reduce[sgid] = sg_sum;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    if (sgid == 0u) {\n        float v = (lane < 8u) ? reduce[lane] : 0.0f;\n        v = simd_sum(v);\n        if (lane == 0u) out[row] = v;\n    }\n}\n",
-      "updated_at": "2026-05-29T11:48:25+00:00"
+      "updated_at": "2026-05-31T05:14:34+00:00"
     },
     "outer_product": {
       "best_time_ms": 0.055,
@@ -1217,20 +1217,20 @@
       "updated_at": "2026-05-24T00:20:00+00:00"
     },
     "residual_add": {
+      "best_time_ms": 0.136583,
+      "speedup_vs_mlx": 3.1247812775769956,
+      "gflops": 15.354414531823139,
+      "gbps": 92.12648719093883,
       "arith_intensity": 0.16666666666666666,
-      "best_time_ms": 0.14,
-      "gbps": 89.87794285714286,
-      "gflops": 14.97965714285714,
-      "iters": 200,
-      "max_err": 0.0,
-      "metal_source": "// residual_add: y = x + alpha * residual. Vectorized: single float4 per thread.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void residual_add_f32(\n    device const float*  X       [[buffer(0)]],\n    device const float*  R       [[buffer(1)]],\n    device       float*  Y       [[buffer(2)]],\n    constant     uint&   N       [[buffer(3)]],\n    constant     uint&   grid_size [[buffer(4)]],\n    constant     float&  alpha   [[buffer(5)]],\n    uint tid                    [[thread_position_in_grid]])\n{\n    // N = 1024*1024 = 1<<20. grid_size = 64*1024 = 1<<16.\n    // Each thread does N/grid_size = 16 floats = 4 float4s.\n    const uint n4 = N >> 2;           // 1<<18\n    const float a = alpha;\n    // Use base = tid*4 then stride grid_size in float4 units.\n    for (uint i = tid; i < n4; i += grid_size) {\n        uint base = i << 2;\n        float4 x = *reinterpret_cast<const device float4*>(&X[base]);\n        float4 r = *reinterpret_cast<const device float4*>(&R[base]);\n        *reinterpret_cast<device float4*>(&Y[base]) = x + a * r;\n    }\n}\n",
-      "metal_source_path": "src/kernels/standard/residual_add.metal",
-      "pso_max_threads_per_tg": 1024,
-      "speedup_vs_mlx": 2.8005930029654076,
-      "stability": 0.9833739560431843,
-      "target": "speed",
+      "stability": 0.982413614523693,
       "tg_static_mem_bytes": 0,
-      "updated_at": "2026-05-21T19:11:26+00:00"
+      "pso_max_threads_per_tg": 1024,
+      "iters": 200,
+      "target": "speed",
+      "max_err": 0.0,
+      "metal_source_path": "metal/kernels/standard/residual_add/m2.metal",
+      "metal_source": "// residual_add: y = x + alpha * residual. Vectorized: single float4 per thread.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void residual_add_f32(\n    device const float*  X       [[buffer(0)]],\n    device const float*  R       [[buffer(1)]],\n    device       float*  Y       [[buffer(2)]],\n    constant     uint&   N       [[buffer(3)]],\n    constant     uint&   grid_size [[buffer(4)]],\n    constant     float&  alpha   [[buffer(5)]],\n    uint tid                    [[thread_position_in_grid]])\n{\n    const uint n4 = N >> 2;           // 1<<18\n    const float a = alpha;\n    // Process 16 float4s per iteration to reduce loop overhead and increase ALU density\n    for (uint i = tid; i < n4; i += grid_size) {\n        uint base = i << 2;\n        float4 x = *reinterpret_cast<const device float4*>(&X[base]);\n        float4 r = *reinterpret_cast<const device float4*>(&R[base]);\n        *reinterpret_cast<device float4*>(&Y[base]) = x + a * r;\n    }\n}\n",
+      "updated_at": "2026-05-31T05:12:10+00:00"
     },
     "resnet": {
       "best_time_ms": 0.1605,
@@ -1377,20 +1377,20 @@
       "updated_at": "2026-05-21T21:10:59+00:00"
     },
     "softmax_attention": {
+      "best_time_ms": 0.03125,
+      "speedup_vs_mlx": 7.252000039443374,
+      "gflops": 136.839168,
+      "gbps": 4.194304,
       "arith_intensity": 32.625,
-      "best_time_ms": 0.033,
-      "gbps": 3.9718787878787873,
-      "gflops": 129.58254545454545,
-      "iters": 20,
-      "max_err": 2.980232238769531e-07,
-      "metal_source": "// softmax_attention: softmax(Q @ K^T / sqrt(D)) @ V. S=128, D=64.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void softmax_attention_f32(\n    device const float*  Q       [[buffer(0)]],\n    device const float*  K       [[buffer(1)]],\n    device const float*  V       [[buffer(2)]],\n    device       float*  O       [[buffer(3)]],\n    constant     uint&   S       [[buffer(4)]],\n    constant     uint&   D       [[buffer(5)]],\n    uint3 tid3                  [[thread_position_in_threadgroup]],\n    uint3 tgid                  [[threadgroup_position_in_grid]])\n{\n    const uint TG = 1024;\n    const uint tid = tid3.x;\n    const uint qr = tgid.y;\n    if (qr >= S) return;\n\n    threadgroup float qrow[64];\n    threadgroup float scores[128];\n    threadgroup float reduce[32];\n\n    if (tid < D) qrow[tid] = Q[qr * D + tid];\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    const float inv = rsqrt(float(D));\n\n    {\n        uint j = tid >> 3;        // 0..127\n        uint sub = tid & 7;       // 0..7\n        uint d0 = sub * 8;\n        float acc = 0.0f;\n        device const float* kr = K + j * D;\n        for (uint dd = 0; dd < 8; ++dd) acc += qrow[d0 + dd] * kr[d0 + dd];\n        acc += simd_shuffle_xor(acc, 1);\n        acc += simd_shuffle_xor(acc, 2);\n        acc += simd_shuffle_xor(acc, 4);\n        if (sub == 0) scores[j] = acc * inv;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    float v = (tid < S) ? scores[tid] : -INFINITY;\n    float mx = simd_max(v);\n    uint sg = tid >> 5;\n    uint lane = tid & 31;\n    if (lane == 0) reduce[sg] = mx;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    if (sg == 0) {\n        float m = (lane < 4) ? reduce[lane] : -INFINITY;\n        m = simd_max(m);\n        if (lane == 0) reduce[0] = m;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    float row_max = reduce[0];\n\n    float e = (tid < S) ? fast::exp(scores[tid] - row_max) : 0.0f;\n    if (tid < S) scores[tid] = e;\n    float sum = simd_sum(e);\n    if (lane == 0) reduce[sg] = sum;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    if (sg == 0) {\n        float s = (lane < 4) ? reduce[lane] : 0.0f;\n        s = simd_sum(s);\n        if (lane == 0) reduce[0] = s;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    float inv_sum = 1.0f / reduce[0];\n    if (tid < S) scores[tid] = scores[tid] * inv_sum;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    {\n        uint d = tid & 63;\n        uint j_lane = tid >> 6;   // 0..15\n        uint j_start = j_lane * 8;\n        float acc = 0.0f;\n        for (uint j = j_start; j < j_start + 8; ++j) acc += scores[j] * V[j * D + d];\n        threadgroup float tmp[64 * 16];\n        tmp[d * 16 + j_lane] = acc;\n        threadgroup_barrier(mem_flags::mem_threadgroup);\n        if (j_lane == 0) {\n            float s = 0.0f;\n            for (uint k = 0; k < 16; ++k) s += tmp[d * 16 + k];\n            O[qr * D + d] = s;\n        }\n    }\n}\n",
-      "metal_source_path": "metal/kernels/standard/softmax_attention/default.metal",
-      "pso_max_threads_per_tg": 1024,
-      "speedup_vs_mlx": 11.203272592727885,
-      "stability": 0.9979738107478756,
-      "target": "speed",
+      "stability": 0.689145679883562,
       "tg_static_mem_bytes": 4992,
-      "updated_at": "2026-05-22T19:39:30+00:00"
+      "pso_max_threads_per_tg": 1024,
+      "iters": 200,
+      "target": "speed",
+      "max_err": 2.980232238769531e-07,
+      "metal_source_path": "metal/kernels/standard/softmax_attention/m2.metal",
+      "metal_source": "// softmax_attention: softmax(Q @ K^T / sqrt(D)) @ V. S=128, D=64.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void softmax_attention_f32(\n    device const float*  Q       [[buffer(0)]],\n    device const float*  K       [[buffer(1)]],\n    device const float*  V       [[buffer(2)]],\n    device       float*  O       [[buffer(3)]],\n    constant     uint&   S       [[buffer(4)]],\n    constant     uint&   D       [[buffer(5)]],\n    uint3 tid3                  [[thread_position_in_threadgroup]],\n    uint3 tgid                  [[threadgroup_position_in_grid]])\n{\n    const uint TG = 1024;\n    const uint tid = tid3.x;\n    const uint qr = tgid.y;\n    if (qr >= S) return;\n\n    threadgroup float qrow[64];\n    threadgroup float scores[128];\n    threadgroup float reduce[32];\n\n    if (tid < D) qrow[tid] = Q[qr * D + tid];\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    const float inv = rsqrt(float(D));\n\n    // Q@K^T: each thread computes one score element\n    {\n        uint j = tid >> 3;        // 0..127\n        uint sub = tid & 7;       // 0..7\n        uint d0 = sub * 8;\n        float acc = 0.0f;\n        device const float* kr = K + j * D;\n        for (uint dd = 0; dd < 8; ++dd) acc += qrow[d0 + dd] * kr[d0 + dd];\n        acc += simd_shuffle_xor(acc, 1);\n        acc += simd_shuffle_xor(acc, 2);\n        acc += simd_shuffle_xor(acc, 4);\n        if (sub == 0) scores[j] = acc * inv;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    // Find row max\n    float v = (tid < S) ? scores[tid] : -INFINITY;\n    float mx = simd_max(v);\n    uint sg = tid >> 5;\n    uint lane = tid & 31;\n    if (lane == 0) reduce[sg] = mx;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    if (sg == 0) {\n        float m = (lane < 4) ? reduce[lane] : -INFINITY;\n        m = simd_max(m);\n        if (lane == 0) reduce[0] = m;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    float row_max = reduce[0];\n\n    // Compute softmax numerator and sum\n    float e = (tid < S) ? fast::exp(scores[tid] - row_max) : 0.0f;\n    if (tid < S) scores[tid] = e;\n    float sum = simd_sum(e);\n    if (lane == 0) reduce[sg] = sum;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    if (sg == 0) {\n        float s = (lane < 4) ? reduce[lane] : 0.0f;\n        s = simd_sum(s);\n        if (lane == 0) reduce[0] = s;\n    }\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n    float inv_sum = 1.0f / reduce[0];\n    if (tid < S) scores[tid] = scores[tid] * inv_sum;\n    threadgroup_barrier(mem_flags::mem_threadgroup);\n\n    // scores @ V: each thread computes partial output for one d\n    {\n        uint d = tid & 63;\n        uint j_lane = tid >> 6;   // 0..15\n        uint j_start = j_lane * 8;\n        float acc = 0.0f;\n        for (uint j = j_start; j < j_start + 8; ++j) acc += scores[j] * V[j * D + d];\n        threadgroup float tmp[64 * 16];\n        tmp[d * 16 + j_lane] = acc;\n        threadgroup_barrier(mem_flags::mem_threadgroup);\n        if (j_lane == 0) {\n            float s = 0.0f;\n            for (uint k = 0; k < 16; ++k) s += tmp[d * 16 + k];\n            O[qr * D + d] = s;\n        }\n    }\n}\n",
+      "updated_at": "2026-05-31T05:07:12+00:00"
     },
     "softplus": {
       "best_time_ms": 0.01075,
@@ -1697,12 +1697,12 @@
       "updated_at": "2026-05-29T14:17:23+00:00"
     },
     "silu_residual": {
-      "best_time_ms": 0.0065,
-      "speedup_vs_mlx": 28.11538433888927,
-      "gflops": 3.1507692307692308,
-      "gbps": 7.5618461538461546,
+      "best_time_ms": 0.002583,
+      "speedup_vs_mlx": 64.685637805758,
+      "gflops": 7.9287650019357345,
+      "gbps": 19.029036004645764,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.9992313604919292,
+      "stability": 0.6628175519630485,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1710,23 +1710,23 @@
       "max_err": 4.76837158203125e-07,
       "metal_source_path": "metal/kernels/standard/silu_residual.metal",
       "metal_source": "// silu_residual: y = x + silu(a)\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void silu_residual_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    float xv = x[tid], av = a[tid];\n    y[tid] = xv + av * (1.0f / (1.0f + exp(-av)));\n}\n",
-      "updated_at": "2026-05-30T16:28:51+00:00"
+      "updated_at": "2026-05-31T05:14:43+00:00"
     },
     "gelu_residual": {
-      "best_time_ms": 0.002833,
-      "speedup_vs_mlx": 74.24426444306802,
-      "gflops": 7.229085774797035,
-      "gbps": 17.349805859512887,
+      "best_time_ms": 0.002625,
+      "speedup_vs_mlx": 86.71428631281569,
+      "gflops": 7.801904761904761,
+      "gbps": 18.724571428571426,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.3279314735501795,
+      "stability": 0.7361189007291082,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
       "target": "speed",
       "max_err": 4.76837158203125e-07,
-      "metal_source_path": "metal/kernels/standard/gelu_residual.metal",
+      "metal_source_path": "metal/kernels/standard/gelu_residual/m2.metal",
       "metal_source": "// gelu_residual: y = x + gelu(a) using tanh approximation\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void gelu_residual_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    float xv = x[tid], av = a[tid];\n    float g = 0.5f * av * (1.0f + tanh(0.7978845608f * (av + 0.044715f * av*av*av)));\n    y[tid] = xv + g;\n}\n",
-      "updated_at": "2026-05-30T22:46:11+00:00"
+      "updated_at": "2026-05-31T05:14:44+00:00"
     },
     "add_silu": {
       "best_time_ms": 0.003875,
@@ -1777,12 +1777,12 @@
       "updated_at": "2026-05-30T22:46:37+00:00"
     },
     "mul_gelu": {
-      "best_time_ms": 0.006417,
-      "speedup_vs_mlx": 32.160666952505,
-      "gflops": 3.191522518310737,
-      "gbps": 7.659654043945769,
+      "best_time_ms": 0.004875,
+      "speedup_vs_mlx": 48.042666047620465,
+      "gflops": 4.201025641025641,
+      "gbps": 10.082461538461539,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.6552808046940487,
+      "stability": 0.9926695174098963,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
@@ -1790,7 +1790,7 @@
       "max_err": 4.76837158203125e-07,
       "metal_source_path": "metal/kernels/standard/mul_gelu.metal",
       "metal_source": "// mul_gelu: y = gelu(x * a)\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void mul_gelu_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    float s = x[tid] * a[tid];\n    y[tid] = 0.5f * s * (1.0f + tanh(0.7978845608f * (s + 0.044715f * s*s*s)));\n}\n",
-      "updated_at": "2026-05-29T15:48:41+00:00"
+      "updated_at": "2026-05-31T05:14:51+00:00"
     },
     "add_relu": {
       "best_time_ms": 0.004833,
@@ -1841,20 +1841,20 @@
       "updated_at": "2026-05-30T22:47:02+00:00"
     },
     "residual_tanh": {
-      "best_time_ms": 0.003375,
-      "speedup_vs_mlx": 49.61718675783939,
-      "gflops": 6.068148148148149,
-      "gbps": 14.563555555555554,
+      "best_time_ms": 0.002625,
+      "speedup_vs_mlx": 65.23809584212445,
+      "gflops": 7.801904761904761,
+      "gbps": 18.724571428571426,
       "arith_intensity": 0.4166666666666667,
-      "stability": 0.3766320723133578,
+      "stability": 0.6091900673009979,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
       "iters": 200,
       "target": "speed",
       "max_err": 2.384185791015625e-07,
-      "metal_source_path": "metal/kernels/standard/residual_tanh.metal",
+      "metal_source_path": "metal/kernels/standard/residual_tanh/m2.metal",
       "metal_source": "// residual_tanh: y = x + tanh(a)\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void residual_tanh_f32(\n    device const float* x [[buffer(0)]],\n    device const float* a [[buffer(1)]],\n    device       float* y [[buffer(2)]],\n    constant uint& N      [[buffer(3)]],\n    uint tid [[thread_position_in_grid]])\n{\n    if (tid >= N) return;\n    y[tid] = x[tid] + tanh(a[tid]);\n}\n",
-      "updated_at": "2026-05-30T22:47:03+00:00"
+      "updated_at": "2026-05-31T05:14:58+00:00"
     }
   },
   "apple-m4": {

@@ -5,7 +5,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 
 | kernel | set | M1 | M2 | M3 | M4 | M5 |
 |---|---|---|---|---|---|---|
-| `abs` | common | — | 0.018 (454.63×) | — | 0.018 (380.45×) | — |
+| `abs` | common | — | 0.010 (21.35×) | — | 0.018 (380.45×) | — |
 | `argmax` | common | — | 0.072 (5.10×) | — | 4.025 (1.99×) | — |
 | `avg_pool1d` | common | — | 0.010 (61.35×) | — | 2.999 (2.33×) | — |
 | `avg_pool2d` | common | — | 0.116 (3.65×) | — | 4.007 (2.00×) | — |
@@ -25,14 +25,14 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `conv_transpose2d_clamp_scale_div` | common | — | 160.275 (0.04×) | — | 11.533 (25.92×) | — |
 | `conv_transpose2d_sub_tanh` | common | — | 9.610 (0.23×) | — | 11.537 (9.01×) | — |
 | `conv_transpose3d_norm_pool_gelu` | common | — | 0.393 (0.92×) | — | 3.186 (4.08×) | — |
-| `cosine_similarity` | common | — | 0.069 (11.29×) | — | 8.038 (4.98×) | — |
+| `cosine_similarity` | common | — | 0.069 (11.77×) | — | 8.038 (4.98×) | — |
 | `cumprod` | common | — | 0.058 (5.07×) | — | 4.019 (1.99×) | — |
 | `cumsum` | common | — | 0.097 (3.07×) | — | 10.899 (0.73×) | — |
 | `cumsum_exclusive` | common | — | 0.059 (7.32×) | — | 11.014 (1.82×) | — |
 | `cumsum_reverse` | common | — | 0.054 (6.90×) | — | 8.021 (1.99×) | — |
 | `depthwise_conv2d` | common | — | 0.317 (18.30×) | — | 4.046 (177.20×) | — |
 | `dot_product` | common | — | 0.007 (45.83×) | — | 2.997 (2.33×) | — |
-| `elu` | common | — | 0.016 (486.43×) | — | 3.007 (1.99×) | — |
+| `elu` | common | — | 0.011 (22.45×) | — | 3.007 (1.99×) | — |
 | `embedding` | common | — | 0.010 (18.49×) | — | 2.999 (2.33×) | — |
 | `exp` | common | — | 0.010 (19.78×) | — | 3.006 (2.33×) | — |
 | `frobenius_norm` | common | — | 0.076 (5.10×) | — | 3.059 (8.82×) | — |
@@ -42,7 +42,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `hardtanh` | common | — | 0.011 (18.97×) | — | 3.004 (2.29×) | — |
 | `hinge_loss` | common | — | 0.018 (12.79×) | — | 0.023 (298.35×) | — |
 | `huber_loss` | common | — | 0.161 (49.72×) | — | 7.015 (13.69×) | — |
-| `kl_div_loss` | common | — | 0.156 (51.39×) | — | 7.042 (11.50×) | — |
+| `kl_div_loss` | common | — | 0.136 (7.31×) | — | 7.042 (11.50×) | — |
 | `l1_norm` | common | — | 0.064 (6.81×) | — | 20.964 (1.14×) | — |
 | `l2_norm` | common | — | 0.063 (6.37×) | — | 20.005 (1.20×) | — |
 | `layer_norm` | common | — | 0.051 (5.92×) | — | 6.977 (1.57×) | — |
@@ -86,34 +86,34 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `add_silu` | standard | — | 0.004 (52.29×) | — | — | — |
 | `add_swish` | standard | — | 0.003 (67.32×) | — | — | — |
 | `attention_scores` | standard | — | 0.022 (9.58×) | — | 6.996 (1.57×) | — |
-| `bias_add` | standard | — | 0.055 (5.00×) | — | 6.949 (3.45×) | — |
+| `bias_add` | standard | — | 0.054 (5.50×) | — | 6.949 (3.45×) | — |
 | `bias_gelu` | standard | — | 0.051 (7.92×) | — | 7.009 (5.85×) | — |
 | `cross_entropy_loss` | standard | — | 0.090 (5.30×) | — | 23.954 (2.00×) | — |
 | `dropout` | standard | — | 0.142 (3.13×) | — | 7.016 (3.42×) | — |
 | `fused_add_rms_norm` | standard | — | 0.136 (3.28×) | — | 13.971 (2.07×) | — |
 | `fused_qkv_projection` | standard | — | 0.031 (7.44×) | — | 3.010 (2.65×) | — |
 | `gelu_linear` | standard | — | 1.148 (1.74×) | — | 18.029 (1.33×) | — |
-| `gelu_residual` | standard | — | 0.003 (74.24×) | — | — | — |
-| `group_norm` | standard | — | 0.023 (18.62×) | — | 7.015 (6.56×) | — |
+| `gelu_residual` | standard | — | 0.003 (86.71×) | — | — | — |
+| `group_norm` | standard | — | 0.023 (18.44×) | — | 7.015 (6.56×) | — |
 | `instance_norm` | standard | — | 0.040 (10.77×) | — | 18.006 (2.61×) | — |
 | `linear_bias` | standard | — | 0.031 (7.89×) | — | 3.016 (4.97×) | — |
 | `llama_attention` | standard | — | 0.163 (2.33×) | — | 3.110 (12.54×) | — |
-| `log_softmax` | standard | — | 0.084 (3.81×) | — | 31.016 (0.87×) | — |
+| `log_softmax` | standard | — | 0.083 (3.61×) | — | 31.016 (0.87×) | — |
 | `log_softmax_cross_entropy` | standard | — | 0.094 (5.46×) | — | 42.007 (0.98×) | — |
 | `masked_softmax` | standard | — | 0.134 (3.36×) | — | 33.997 (0.85×) | — |
 | `matmul_gelu_softmax` | standard | — | 0.044 (6.19×) | — | 3.014 (4.67×) | — |
-| `mul_gelu` | standard | — | 0.006 (32.16×) | — | — | — |
+| `mul_gelu` | standard | — | 0.005 (48.04×) | — | — | — |
 | `mul_relu` | standard | — | 0.006 (26.08×) | — | — | — |
 | `mul_silu` | standard | — | 0.003 (60.40×) | — | — | — |
-| `nll_loss` | standard | — | 0.069 (6.03×) | — | 28.993 (0.83×) | — |
-| `residual_add` | standard | — | 0.140 (2.80×) | — | 6.998 (3.43×) | — |
-| `residual_tanh` | standard | — | 0.003 (49.62×) | — | — | — |
+| `nll_loss` | standard | — | 0.068 (6.38×) | — | 28.993 (0.83×) | — |
+| `residual_add` | standard | — | 0.137 (3.12×) | — | 6.998 (3.43×) | — |
+| `residual_tanh` | standard | — | 0.003 (65.24×) | — | — | — |
 | `rms_norm_linear` | standard | — | 1.364 (1.13×) | — | 21.008 (1.90×) | — |
 | `rope_embedding` | standard | — | 0.005 (68.88×) | — | 2.997 (5.00×) | — |
 | `scaled_dot_product` | standard | — | 0.153 (1.93×) | — | 0.060 (116.55×) | — |
 | `silu_linear` | standard | — | 1.156 (6.92×) | — | 20.066 (1.20×) | — |
-| `silu_residual` | standard | — | 0.006 (28.12×) | — | — | — |
-| `softmax_attention` | standard | — | 0.033 (11.20×) | — | 12.002 (1.49×) | — |
+| `silu_residual` | standard | — | 0.003 (64.69×) | — | — | — |
+| `softmax_attention` | standard | — | 0.031 (7.25×) | — | 12.002 (1.49×) | — |
 | `swiglu` | standard | — | 0.051 (5.00×) | — | 9.993 (1.70×) | — |
 | `alexnet` | full | — | 0.191 (1.57×) | — | 3.146 (7.63×) | — |
 | `densenet` | full | — | 0.057 (5.13×) | — | 0.034 (202.74×) | — |
