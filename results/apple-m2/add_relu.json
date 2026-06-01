@@ -13,13 +13,13 @@
   "pso_max_threads_per_tg": 1024,
   "correct": true,
   "metrics": {
-    "speedup": 25.26133275572576,
-    "gflops": 3.2125490196078434,
-    "gbps": 7.710117647058824,
+    "speedup": 56.815910383319284,
+    "gflops": 6.73241288625904,
+    "gbps": 16.157790927021697,
     "arith_intensity": 0.4166666666666667,
-    "stability": 0.3725020451092672
+    "stability": 0.8056144067796611
   },
-  "speedup": 25.26133275572576,
+  "speedup": 56.815910383319284,
   "kernel_timing": {
     "chip": {
       "type": "m2",
@@ -33,8 +33,8 @@
     "tg_static_mem_bytes": 0,
     "pso_max_threads_per_tg": 1024,
     "min_ms": 0.0025,
-    "median_ms": 0.006375,
-    "mean_ms": 0.017114,
+    "median_ms": 0.003042,
+    "mean_ms": 0.003776,
     "iters": 200,
     "available_counter_sets": [
       "timestamp"
@@ -44,9 +44,9 @@
     }
   },
   "reference_timing": {
-    "min_ms": 0.11720800102921203,
-    "median_ms": 0.1610409963177517,
-    "mean_ms": 0.16267080005491152,
+    "min_ms": 0.11774999438785017,
+    "median_ms": 0.17283399938605726,
+    "mean_ms": 0.17594126431504264,
     "iters": 200,
     "peak_memory_bytes": 98324
   },
@@ -63,5 +63,5 @@
     "counters_available": false
   },
   "target": "speed",
-  "score": 25.26133275572576
+  "score": 56.815910383319284
 }
