@@ -39,7 +39,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `gelu` | common | — | 0.016 (501.31×) | — | 3.003 (3.67×) | — |
 | `hardsigmoid` | common | — | 0.016 (487.51×) | — | 3.002 (5.00×) | — |
 | `hardswish` | common | — | 0.010 (24.19×) | — | 3.006 (2.31×) | — |
-| `hardtanh` | common | — | 0.011 (18.97×) | — | 3.004 (2.29×) | — |
+| `hardtanh` | common | — | 0.011 (17.55×) | — | 3.004 (2.29×) | — |
 | `hinge_loss` | common | — | 0.018 (12.79×) | — | 0.023 (298.35×) | — |
 | `huber_loss` | common | — | 0.161 (49.72×) | — | 7.015 (13.69×) | — |
 | `kl_div_loss` | common | — | 0.136 (7.31×) | — | 7.042 (11.50×) | — |
@@ -48,14 +48,14 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `layer_norm` | common | — | 0.051 (5.92×) | — | 6.977 (1.57×) | — |
 | `leaky_relu` | common | — | 0.016 (502.02×) | — | 3.004 (5.94×) | — |
 | `log` | common | — | 0.010 (21.45×) | — | 3.009 (4.99×) | — |
-| `logsigmoid` | common | — | 0.018 (453.82×) | — | 3.007 (3.33×) | — |
+| `logsigmoid` | common | — | 0.011 (21.11×) | — | 3.007 (3.33×) | — |
 | `logsumexp` | common | — | 0.071 (112.65×) | — | 32.003 (0.44×) | — |
 | `manhattan_similarity` | common | — | 0.067 (6.91×) | — | 29.958 (1.07×) | — |
 | `masked_cumsum` | common | — | 0.142 (3.30×) | — | 25.012 (1.28×) | — |
-| `matmul_sub_mul_relu` | common | — | 0.075 (106.32×) | — | 0.000 (inf×) | — |
+| `matmul_sub_mul_relu` | common | — | 0.040 (7.12×) | — | 0.000 (inf×) | — |
 | `matrix_add` | common | — | 0.147 (2.50×) | — | 5.134 (4.67×) | — |
 | `matrix_scale` | common | — | 0.083 (96.22×) | — | 3.048 (5.25×) | — |
-| `matvec` | common | — | 0.059 (4.11×) | — | 10.005 (0.50×) | — |
+| `matvec` | common | — | 0.044 (5.08×) | — | 10.005 (0.50×) | — |
 | `max_pool1d` | common | — | 0.012 (47.30×) | — | 3.999 (5.99×) | — |
 | `max_pool2d` | common | — | 0.103 (4.01×) | — | 6.995 (1.14×) | — |
 | `max_pool3d` | common | — | 0.220 (5.00×) | — | 7.022 (1.14×) | — |
@@ -64,7 +64,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `outer_product` | common | — | 0.055 (5.66×) | — | 7.013 (1.14×) | — |
 | `prelu` | common | — | 0.013 (18.05×) | — | 3.005 (5.32×) | — |
 | `rect_mm` | common | — | 8.309 (0.94×) | — | 45.334 (0.53×) | — |
-| `relu` | common | — | 0.015 (551.53×) | — | 3.002 (2.67×) | — |
+| `relu` | common | — | 0.010 (19.34×) | — | 3.002 (2.67×) | — |
 | `rms_norm` | common | — | 0.055 (5.24×) | — | 3.038 (3.62×) | — |
 | `rsqrt` | common | — | 0.011 (20.77×) | — | 3.010 (3.66×) | — |
 | `selu` | common | — | 0.011 (20.97×) | — | 3.003 (2.33×) | — |
@@ -82,7 +82,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `where` | common | — | 0.186 (2.46×) | — | 6.946 (3.45×) | — |
 | `add_gelu` | standard | — | 0.003 (88.17×) | — | — | — |
 | `add_norm` | standard | — | 0.138 (3.37×) | — | 12.016 (2.00×) | — |
-| `add_relu` | standard | — | 0.005 (40.14×) | — | — | — |
+| `add_relu` | standard | — | 0.003 (56.82×) | — | — | — |
 | `add_silu` | standard | — | 0.004 (52.29×) | — | — | — |
 | `add_swish` | standard | — | 0.003 (67.32×) | — | — | — |
 | `attention_scores` | standard | — | 0.022 (9.58×) | — | 6.996 (1.57×) | — |
