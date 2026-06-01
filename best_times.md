@@ -46,7 +46,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `l1_norm` | common | — | 0.064 (6.81×) | — | 20.964 (1.14×) | — |
 | `l2_norm` | common | — | 0.063 (6.37×) | — | 20.005 (1.20×) | — |
 | `layer_norm` | common | — | 0.051 (5.92×) | — | 6.977 (1.57×) | — |
-| `leaky_relu` | common | — | 0.016 (502.02×) | — | 3.004 (5.94×) | — |
+| `leaky_relu` | common | — | 0.012 (22.82×) | — | 3.004 (5.94×) | — |
 | `log` | common | — | 0.010 (21.45×) | — | 3.009 (4.99×) | — |
 | `logsigmoid` | common | — | 0.011 (21.11×) | — | 3.007 (3.33×) | — |
 | `logsumexp` | common | — | 0.071 (112.65×) | — | 32.003 (0.44×) | — |
@@ -57,12 +57,12 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `matrix_scale` | common | — | 0.083 (96.22×) | — | 3.048 (5.25×) | — |
 | `matvec` | common | — | 0.044 (5.08×) | — | 10.005 (0.50×) | — |
 | `max_pool1d` | common | — | 0.012 (47.30×) | — | 3.999 (5.99×) | — |
-| `max_pool2d` | common | — | 0.103 (4.01×) | — | 6.995 (1.14×) | — |
+| `max_pool2d` | common | — | 0.102 (4.00×) | — | 6.995 (1.14×) | — |
 | `max_pool3d` | common | — | 0.220 (5.00×) | — | 7.022 (1.14×) | — |
 | `mish` | common | — | 0.011 (28.82×) | — | 3.009 (6.67×) | — |
 | `mse_loss` | common | — | 0.234 (2.87×) | — | 3.176 (17.63×) | — |
 | `outer_product` | common | — | 0.055 (5.66×) | — | 7.013 (1.14×) | — |
-| `prelu` | common | — | 0.013 (18.05×) | — | 3.005 (5.32×) | — |
+| `prelu` | common | — | 0.013 (16.33×) | — | 3.005 (5.32×) | — |
 | `rect_mm` | common | — | 8.309 (0.94×) | — | 45.334 (0.53×) | — |
 | `relu` | common | — | 0.010 (19.34×) | — | 3.002 (2.67×) | — |
 | `rms_norm` | common | — | 0.055 (5.24×) | — | 3.038 (3.62×) | — |
@@ -74,7 +74,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `softsign` | common | — | 0.011 (19.26×) | — | 3.002 (5.00×) | — |
 | `sqr_mm` | common | — | 1.129 (1.42×) | — | 21.026 (0.38×) | — |
 | `swish` | common | — | 0.011 (21.67×) | — | 3.003 (2.00×) | — |
-| `tanh` | common | — | 0.017 (448.92×) | — | 3.010 (2.66×) | — |
+| `tanh` | common | — | 0.011 (20.73×) | — | 3.010 (2.66×) | — |
 | `top_k` | common | — | 0.116 (8.47×) | — | 12.015 (3.99×) | — |
 | `transpose_2d` | common | — | 0.177 (0.10×) | — | 17.043 (0.00×) | — |
 | `triplet_margin_loss` | common | — | 0.134 (7.94×) | — | 32.011 (2.87×) | — |
