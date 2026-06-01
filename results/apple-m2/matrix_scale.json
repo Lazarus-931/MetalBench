@@ -13,13 +13,13 @@
   "pso_max_threads_per_tg": 1024,
   "correct": true,
   "metrics": {
-    "speedup": 3.4436622870640017,
-    "gflops": 11.814940845070423,
-    "gbps": 94.51952676056338,
+    "speedup": 3.5964185371994977,
+    "gflops": 12.192744186046513,
+    "gbps": 97.5419534883721,
     "arith_intensity": 0.125,
-    "stability": 0.9940970238695297
+    "stability": 0.7784707575606709
   },
-  "speedup": 3.4436622870640017,
+  "speedup": 3.5964185371994977,
   "kernel_timing": {
     "chip": {
       "type": "m2",
@@ -32,9 +32,9 @@
     "metal_device": "Apple M2",
     "tg_static_mem_bytes": 0,
     "pso_max_threads_per_tg": 1024,
-    "min_ms": 0.082542,
-    "median_ms": 0.08875,
-    "mean_ms": 0.089277,
+    "min_ms": 0.054042,
+    "median_ms": 0.086,
+    "mean_ms": 0.110473,
     "iters": 200,
     "available_counter_sets": [
       "timestamp"
@@ -44,9 +44,9 @@
     }
   },
   "reference_timing": {
-    "min_ms": 0.2756249741651118,
-    "median_ms": 0.30562502797693014,
-    "mean_ms": 0.342530790658202,
+    "min_ms": 0.2728340041358024,
+    "median_ms": 0.30929199419915676,
+    "mean_ms": 0.33506474836030975,
     "iters": 200,
     "peak_memory_bytes": 20971544
   },
@@ -63,5 +63,5 @@
     "counters_available": false
   },
   "target": "speed",
-  "score": 3.4436622870640017
+  "score": 3.5964185371994977
 }

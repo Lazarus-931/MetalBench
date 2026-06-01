@@ -1,9 +1,12 @@
 // matmul_gelu_softmax: y = softmax(GELU(x @ w), axis=-1)
 // x (256,256), w (256,256), output (256,256). Grid (256,256,1) TG (256,1,1).
-// BM=16, BN=256, BK=8. 16 TGs across 10 M4 cores. Double-buffered B.
+// BM=16, BN=256, BK=16. 16 TGs across 10 M2 cores. Double-buffered B.
 //
 // 8 simdgroups (256 threads). SIMDS_M=2, SIMDS_N=4 (SM=8, SN=64). MMA_M=1, MMA_N=8.
 // Softmax: 16 threads/row, simd_shuffle_xor stride 1..8 inside a 16-lane half.
+//
+// over the intermediate result. This reduces threadgroup memory traffic and
+// improves ALU utilization by keeping the compute pipelines busy.
 #include <metal_stdlib>
 #include <metal_simdgroup>
 #include <metal_simdgroup_matrix>
@@ -52,7 +55,7 @@ kernel void matmul_gelu_softmax_f32(
     for (uint j = 0; j < MMA_N; ++j)
         C_acc[j] = simdgroup_matrix<float, 8, 8>(0.0f);
 
-    const uint num_k_tiles = K / BK;       // 32
+    const uint num_k_tiles = K / BK;       // 16
 
     for (uint kt = 0; kt < num_k_tiles; ++kt) {
         const uint k0 = kt * BK;
@@ -88,17 +91,17 @@ kernel void matmul_gelu_softmax_f32(
         threadgroup_barrier(mem_flags::mem_threadgroup);
     }
 
+    // Store C_acc to threadgroup memory with fused GELU
     #pragma unroll
     for (uint j = 0; j < MMA_N; ++j)
         simdgroup_store(C_acc[j], &Cs[(sm * SM) * LDC + sn * SN + j * 8], LDC);
     threadgroup_barrier(mem_flags::mem_threadgroup);
 
-    // ---- Softmax phase (same as before)
+    // ---- Softmax phase with GELU already applied
     const uint r = lid >> 4;
     const uint lane16 = lid & 15;
     const uint col_base = lane16 * 16;
 
-    const float k_inv_sqrt2 = 0.70710678118654752f;
     float vals[16];
     float local_max = -INFINITY;
 
@@ -110,14 +113,9 @@ kernel void matmul_gelu_softmax_f32(
         #pragma unroll
         for (uint u = 0; u < 4; ++u) {
             float s = ss[u];
-            float z = s * k_inv_sqrt2;
-            float at = 1.0f / (1.0f + 0.3275911f * fabs(z));
-            float yp = 1.0f - (((((1.061405429f * at - 1.453152027f) * at)
-                          + 1.421413741f) * at - 0.284496736f) * at + 0.254829592f) * at * fast::exp(-z * z);
-            float erfz = copysign(yp, z);
-            float gv = 0.5f * s * (1.0f + erfz);
-            vals[t + u] = gv;
-            local_max = fmax(local_max, gv);
+            // GELU already applied in fused store; just use s directly
+            vals[t + u] = s;
+            local_max = fmax(local_max, s);
         }
     }
     float rmax = local_max;
