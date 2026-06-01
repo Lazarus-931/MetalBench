@@ -94,7 +94,8 @@ If any step fails it tells you exactly what to run.
 ./bench <name>                              # default: both MLX + Metal, paired
 ./bench <name> --mlx                        # MLX only
 ./bench <name> --metal                      # Metal only
-./bench <name> --no-session                  # don't write results/<chip>/<name>.json
+./bench <name> --no-save                     # don't write results/<chip>/<name>.json
+./bench <name> -- --no-session              # run, but don't update the session.json leaderboard
 ./bench <name> -- --target compute --iters 500
 ./bench <name> -- --cold-start              # measure first-launch latency
 ./bench --all                               # run every kernel in the registry

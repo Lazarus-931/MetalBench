@@ -9,8 +9,37 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+usage() {
+  cat <<'EOF'
+usage: ./bench <name> [flags] [-- <harness args>]
+       ./bench --all [--no-save] [-- <harness args>]
+       ./bench --update-md
+       ./bench --gputracer <name|--all>
+
+flags (single-kernel):
+  --mlx, --mlx-only      time only the MLX reference
+  --metal, --metal-only  time only the Metal kernel
+  --no-save              don't write results/<chip>/<name>.json
+  --xcode, --gputracer   capture a .gputrace and open it in Xcode
+  -- <harness args>      pass through to the harness, e.g. --target compute --iters 500
+
+examples:
+  ./bench sqr_mm
+  ./bench relu --metal
+  ./bench sqr_mm -- --target compute --iters 500
+  ./bench --all
+EOF
+}
+
+case "${1:-}" in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+esac
+
 if [ $# -lt 1 ]; then
-  echo "usage: ./bench <name> | --all | --update-md | --gputracer <name|--all> [--no-save] [-- <harness args>]" >&2
+  usage >&2
   exit 64
 fi
 

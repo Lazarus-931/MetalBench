@@ -6,7 +6,7 @@ MetalBench. Three agents:
 | Agent | LLM? | Job |
 |---|---|---|
 | **Profiler** | yes | `.gputrace` + bench output → chip-aware synthesizer → 2-3 paragraph diagnosis |
-| **Optimizer** | yes | diagnosis + AttemptDB log + current `.metal` + MLX ref → new `.metal` to `optimizer/staging/`; accuracy-gated via `./bench` correctness; retries up to 4× on accuracy fail |
+| **Optimizer** | yes | diagnosis + AttemptDB log + current `.metal` + MLX ref → new `.metal` written in-place to `metal/kernels/<set>/<kernel>/<chip>.metal`; accuracy-gated via `./bench` correctness; retries up to 4× on accuracy fail |
 | **Verifier** | no | bench (warmup 30, iters 100), compare mean vs prior best, log ±Δ% to AttemptDB, revert on regression |
 
 ## Layout
@@ -22,8 +22,7 @@ agent_steel/
 │       ├── m2.py          # active synthesizer (Xcode-CSV-shape output)
 │       └── m4.py          # delegates to m2 with M4 constants
 ├── optimizer/
-│   ├── agent.py           # LLM writes kernel + accuracy gate + retry loop
-│   └── staging/           # candidate .metal files (gitignored)
+│   └── agent.py           # LLM writes kernel in-place + accuracy gate + retry loop
 ├── verifier/
 │   └── agent.py           # deterministic perf gate
 ├── loop/

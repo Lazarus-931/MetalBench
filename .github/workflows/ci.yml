@@ -1,0 +1,31 @@
+name: CI
+
+# Runs the no-GPU portion of the test suite on every push and PR.
+# GPU/Metal-dependent tests (correctness + perf) self-skip off Apple Silicon,
+# so this gate covers what can run on a Linux runner: byte-compile, registry
+# integrity, the ./bench CLI surface, and the Agent Steel parsers.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test deps
+        # mlx is Apple-only and not importable here; the no-GPU tests don't need it.
+        run: pip install pytest numpy "pydantic>=2.0"
+
+      - name: Byte-compile all Python
+        run: python -m py_compile $(git ls-files '*.py')
+
+      - name: Run no-GPU tests
+        run: python -m pytest tests/ -q
