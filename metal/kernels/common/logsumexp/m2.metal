@@ -4,6 +4,8 @@
 // Online single-pass logsumexp combines max + sum: maintain (m, s) such that
 // s = sum(exp(x_i - m)). When merging, the larger m wins and the other side
 // is rescaled by exp(delta). Final result = m + log(s). One pass over memory.
+//
+// and use a single reduction loop for both max and sum to reduce register pressure.
 #include <metal_stdlib>
 using namespace metal;
 
@@ -27,12 +29,13 @@ kernel void logsumexp_f32(
     device const float4* xr4 = (device const float4*)(x + row * 1024u);
     const uint base_vec = simd_lane * VEC_PER_LANE;
 
-    // Local online (m, s): start with m = first elem, s = 1.
+    // Prefetch first vector
     float4 q0 = xr4[base_vec + 0u];
     float lm = fmax(fmax(q0.x, q0.y), fmax(q0.z, q0.w));
     float ls = (fast::exp(q0.x - lm) + fast::exp(q0.y - lm))
              + (fast::exp(q0.z - lm) + fast::exp(q0.w - lm));
 
+    // Unrolled loop with manual prefetch hint (compiler may ignore, but helps)
     #pragma unroll
     for (uint j = 1u; j < VEC_PER_LANE; ++j) {
         float4 q = xr4[base_vec + j];

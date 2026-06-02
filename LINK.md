@@ -1,6 +1,6 @@
 # LINK.md
 
-Per-chip kernel source links — 116 kernels × 5 chips.
+Per-chip kernel source links — 113 kernels × 5 chips.
 Chips without benchmark data show kernels as plain text (no link).
 
 Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`. Do not hand-edit.
@@ -29,7 +29,6 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - `conv_transpose3d_norm_pool_gelu`
 - `cosine_similarity`
 - `cumprod`
-- `cumsum`
 - `cumsum_exclusive`
 - `cumsum_reverse`
 - `depthwise_conv2d`
@@ -38,14 +37,12 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - `embedding`
 - `exp`
 - `frobenius_norm`
-- `gelu`
 - `hardsigmoid`
 - `hardswish`
 - `hardtanh`
 - `hinge_loss`
 - `huber_loss`
 - `kl_div_loss`
-- `l1_norm`
 - `l2_norm`
 - `layer_norm`
 - `leaky_relu`
@@ -148,7 +145,6 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - [conv_transpose3d_norm_pool_gelu](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/conv_transpose3d_norm_pool_gelu/m2.metal)
 - [cosine_similarity](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cosine_similarity/m2.metal)
 - [cumprod](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cumprod/m2.metal)
-- [cumsum](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cumsum.metal)
 - [cumsum_exclusive](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cumsum_exclusive.metal)
 - [cumsum_reverse](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cumsum_reverse/m2.metal)
 - [depthwise_conv2d](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/depthwise_conv2d.metal)
@@ -157,14 +153,12 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - [embedding](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/embedding.metal)
 - [exp](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/exp/m2.metal)
 - [frobenius_norm](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/frobenius_norm.metal)
-- [gelu](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/gelu.metal)
 - [hardsigmoid](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/hardsigmoid.metal)
 - [hardswish](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/hardswish/m2.metal)
 - [hardtanh](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/hardtanh/m2.metal)
 - [hinge_loss](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/hinge_loss/m2.metal)
 - [huber_loss](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/huber_loss/m2.metal)
 - [kl_div_loss](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/kl_div_loss/m2.metal)
-- [l1_norm](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/l1_norm.metal)
 - [l2_norm](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/l2_norm.metal)
 - [layer_norm](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/layer_norm/m2.metal)
 - [leaky_relu](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/leaky_relu/m2.metal)
@@ -267,7 +261,6 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - `conv_transpose3d_norm_pool_gelu`
 - `cosine_similarity`
 - `cumprod`
-- `cumsum`
 - `cumsum_exclusive`
 - `cumsum_reverse`
 - `depthwise_conv2d`
@@ -276,14 +269,12 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - `embedding`
 - `exp`
 - `frobenius_norm`
-- `gelu`
 - `hardsigmoid`
 - `hardswish`
 - `hardtanh`
 - `hinge_loss`
 - `huber_loss`
 - `kl_div_loss`
-- `l1_norm`
 - `l2_norm`
 - `layer_norm`
 - `leaky_relu`
@@ -386,7 +377,6 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - [conv_transpose3d_norm_pool_gelu](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/conv_transpose3d_norm_pool_gelu/default.metal)
 - [cosine_similarity](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cosine_similarity/default.metal)
 - [cumprod](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cumprod/default.metal)
-- [cumsum](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cumsum.metal)
 - [cumsum_exclusive](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cumsum_exclusive.metal)
 - [cumsum_reverse](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/cumsum_reverse/default.metal)
 - [depthwise_conv2d](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/depthwise_conv2d.metal)
@@ -395,14 +385,12 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - [embedding](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/embedding.metal)
 - [exp](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/exp/default.metal)
 - [frobenius_norm](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/frobenius_norm.metal)
-- [gelu](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/gelu.metal)
 - [hardsigmoid](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/hardsigmoid.metal)
 - [hardswish](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/hardswish/default.metal)
 - [hardtanh](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/hardtanh/default.metal)
 - [hinge_loss](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/hinge_loss/default.metal)
 - [huber_loss](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/huber_loss/default.metal)
 - [kl_div_loss](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/kl_div_loss/default.metal)
-- [l1_norm](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/l1_norm.metal)
 - [l2_norm](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/l2_norm.metal)
 - [layer_norm](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/layer_norm/m4.metal)
 - [leaky_relu](https://github.com/Lazarus-931/MetalBench/blob/main/metal/kernels/common/leaky_relu/default.metal)
@@ -505,7 +493,6 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - `conv_transpose3d_norm_pool_gelu`
 - `cosine_similarity`
 - `cumprod`
-- `cumsum`
 - `cumsum_exclusive`
 - `cumsum_reverse`
 - `depthwise_conv2d`
@@ -514,14 +501,12 @@ Auto-generated from `session.json` + disk layout by `scripts/render_link_md.py`.
 - `embedding`
 - `exp`
 - `frobenius_norm`
-- `gelu`
 - `hardsigmoid`
 - `hardswish`
 - `hardtanh`
 - `hinge_loss`
 - `huber_loss`
 - `kl_div_loss`
-- `l1_norm`
 - `l2_norm`
 - `layer_norm`
 - `leaky_relu`

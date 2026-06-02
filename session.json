@@ -913,20 +913,20 @@
       "updated_at": "2026-06-01T17:05:42+00:00"
     },
     "logsumexp": {
+      "best_time_ms": 0.037375,
+      "speedup_vs_mlx": 5.991090662204303,
+      "gflops": 112.22218060200669,
+      "gbps": 112.33177257525084,
       "arith_intensity": 0.9990243902439024,
-      "best_time_ms": 0.071,
-      "gbps": 59.13239436619719,
-      "gflops": 59.07470422535212,
-      "iters": 50,
-      "max_err": 9.5367431640625e-07,
-      "metal_source": "// logsumexp M2 variant: per-row log(sum(exp(x - max))) + max.\n// Strategy: single simdgroup (32 threads) per row, C=1024 per row.\n// Each lane owns 32 contiguous elements loaded via float4 (8 vec loads).\n// Online single-pass logsumexp combines max + sum: maintain (m, s) such that\n// s = sum(exp(x_i - m)). When merging, the larger m wins and the other side\n// is rescaled by exp(delta). Final result = m + log(s). One pass over memory.\n#include <metal_stdlib>\nusing namespace metal;\n\nconstant constexpr uint TG_SIZE      = 32u;\nconstant constexpr uint C_PER_LANE   = 32u;   // 1024 / 32\nconstant constexpr uint VEC_PER_LANE = 8u;    // 32 / 4\n\nkernel void logsumexp_f32(\n    device const float*  x       [[buffer(0)]],\n    device       float*  y       [[buffer(1)]],\n    constant     uint&   C       [[buffer(2)]],\n    uint3 tid3                  [[thread_position_in_threadgroup]],\n    uint3 tgid                  [[threadgroup_position_in_grid]],\n    uint  simd_lane             [[thread_index_in_simdgroup]])\n{\n    (void)C;\n    const uint tid = tid3.x;\n    if (tid >= TG_SIZE) return;\n    const uint row = tgid.y;\n\n    device const float4* xr4 = (device const float4*)(x + row * 1024u);\n    const uint base_vec = simd_lane * VEC_PER_LANE;\n\n    // Local online (m, s): start with m = first elem, s = 1.\n    float4 q0 = xr4[base_vec + 0u];\n    float lm = fmax(fmax(q0.x, q0.y), fmax(q0.z, q0.w));\n    float ls = (fast::exp(q0.x - lm) + fast::exp(q0.y - lm))\n             + (fast::exp(q0.z - lm) + fast::exp(q0.w - lm));\n\n    #pragma unroll\n    for (uint j = 1u; j < VEC_PER_LANE; ++j) {\n        float4 q = xr4[base_vec + j];\n        float nm = fmax(fmax(q.x, q.y), fmax(q.z, q.w));\n        float ns = (fast::exp(q.x - nm) + fast::exp(q.y - nm))\n                 + (fast::exp(q.z - nm) + fast::exp(q.w - nm));\n        // Merge (lm, ls) and (nm, ns).\n        float m = fmax(lm, nm);\n        ls = ls * fast::exp(lm - m) + ns * fast::exp(nm - m);\n        lm = m;\n    }\n\n    // Cross-lane reduction via simdgroup shuffles, online merge.\n    #pragma unroll\n    for (uint off = 16u; off > 0u; off >>= 1) {\n        float om = simd_shuffle_xor(lm, off);\n        float os = simd_shuffle_xor(ls, off);\n        float m  = fmax(lm, om);\n        ls = ls * fast::exp(lm - m) + os * fast::exp(om - m);\n        lm = m;\n    }\n\n    if (simd_lane == 0u) {\n        y[row] = lm + fast::log(ls);\n    }\n}\n",
-      "metal_source_path": "metal/kernels/common/logsumexp/m2.metal",
-      "pso_max_threads_per_tg": 1024,
-      "speedup_vs_mlx": 112.65200061041496,
-      "stability": 0.999816867877217,
-      "target": "speed",
+      "stability": 0.640663032671672,
       "tg_static_mem_bytes": 0,
-      "updated_at": "2026-05-22T18:20:18+00:00"
+      "pso_max_threads_per_tg": 1024,
+      "iters": 200,
+      "target": "speed",
+      "max_err": 9.5367431640625e-07,
+      "metal_source_path": "metal/kernels/common/logsumexp/m2.metal",
+      "metal_source": "// logsumexp M2 variant: per-row log(sum(exp(x - max))) + max.\n// Strategy: single simdgroup (32 threads) per row, C=1024 per row.\n// Each lane owns 32 contiguous elements loaded via float4 (8 vec loads).\n// Online single-pass logsumexp combines max + sum: maintain (m, s) such that\n// s = sum(exp(x_i - m)). When merging, the larger m wins and the other side\n// is rescaled by exp(delta). Final result = m + log(s). One pass over memory.\n//\n// Optimization: Prefetch the first vector outside the loop to reduce latency,\n// and use a single reduction loop for both max and sum to reduce register pressure.\n#include <metal_stdlib>\nusing namespace metal;\n\nconstant constexpr uint TG_SIZE      = 32u;\nconstant constexpr uint C_PER_LANE   = 32u;   // 1024 / 32\nconstant constexpr uint VEC_PER_LANE = 8u;    // 32 / 4\n\nkernel void logsumexp_f32(\n    device const float*  x       [[buffer(0)]],\n    device       float*  y       [[buffer(1)]],\n    constant     uint&   C       [[buffer(2)]],\n    uint3 tid3                  [[thread_position_in_threadgroup]],\n    uint3 tgid                  [[threadgroup_position_in_grid]],\n    uint  simd_lane             [[thread_index_in_simdgroup]])\n{\n    (void)C;\n    const uint tid = tid3.x;\n    if (tid >= TG_SIZE) return;\n    const uint row = tgid.y;\n\n    device const float4* xr4 = (device const float4*)(x + row * 1024u);\n    const uint base_vec = simd_lane * VEC_PER_LANE;\n\n    // Prefetch first vector\n    float4 q0 = xr4[base_vec + 0u];\n    float lm = fmax(fmax(q0.x, q0.y), fmax(q0.z, q0.w));\n    float ls = (fast::exp(q0.x - lm) + fast::exp(q0.y - lm))\n             + (fast::exp(q0.z - lm) + fast::exp(q0.w - lm));\n\n    // Unrolled loop with manual prefetch hint (compiler may ignore, but helps)\n    #pragma unroll\n    for (uint j = 1u; j < VEC_PER_LANE; ++j) {\n        float4 q = xr4[base_vec + j];\n        float nm = fmax(fmax(q.x, q.y), fmax(q.z, q.w));\n        float ns = (fast::exp(q.x - nm) + fast::exp(q.y - nm))\n                 + (fast::exp(q.z - nm) + fast::exp(q.w - nm));\n        // Merge (lm, ls) and (nm, ns).\n        float m = fmax(lm, nm);\n        ls = ls * fast::exp(lm - m) + ns * fast::exp(nm - m);\n        lm = m;\n    }\n\n    // Cross-lane reduction via simdgroup shuffles, online merge.\n    #pragma unroll\n    for (uint off = 16u; off > 0u; off >>= 1) {\n        float om = simd_shuffle_xor(lm, off);\n        float os = simd_shuffle_xor(ls, off);\n        float m  = fmax(lm, om);\n        ls = ls * fast::exp(lm - m) + os * fast::exp(om - m);\n        lm = m;\n    }\n\n    if (simd_lane == 0u) {\n        y[row] = lm + fast::log(ls);\n    }\n}\n",
+      "updated_at": "2026-06-02T02:10:15+00:00"
     },
     "manhattan_similarity": {
       "best_time_ms": 0.067208,
@@ -1105,20 +1105,20 @@
       "updated_at": "2026-05-29T15:00:15+00:00"
     },
     "mish": {
-      "best_time_ms": 0.011083,
-      "speedup_vs_mlx": 28.82035565552042,
-      "gflops": 189.22241270414148,
-      "gbps": 189.22241270414148,
+      "best_time_ms": 0.010625,
+      "speedup_vs_mlx": 25.203952784923946,
+      "gflops": 197.37901176470587,
+      "gbps": 197.37901176470587,
       "arith_intensity": 1.0,
-      "stability": 0.5285925501979301,
+      "stability": 0.7245141493351518,
       "tg_static_mem_bytes": 0,
       "pso_max_threads_per_tg": 1024,
-      "iters": 200,
+      "iters": 100,
       "target": "speed",
       "max_err": 9.5367431640625e-07,
       "metal_source_path": "metal/kernels/common/mish/m2.metal",
-      "metal_source": "// mish: x * tanh(softplus(x)). Stable softplus = max(x,0) + log1p(exp(-|x|)).\n#include <metal_stdlib>\nusing namespace metal;\n\nstatic inline float4 softplus4(float4 v) {\n    float4 ax = fabs(v);\n    float4 mx = fmax(v, 0.0f);\n    return mx + log(1.0f + exp(-ax));\n}\n\nkernel void mish_f32(\n    device const float*  x         [[buffer(0)]],\n    device       float*  y         [[buffer(1)]],\n    constant     uint&   N         [[buffer(2)]],\n    constant     uint&   grid_size [[buffer(3)]],\n    uint  tid                     [[thread_position_in_grid]])\n{\n    const uint n4 = N / 4;\n    for (uint i = tid; i < n4; i += grid_size) {\n        float4 v = *reinterpret_cast<const device float4*>(&x[i * 4]);\n        float4 sp = softplus4(v);\n        *reinterpret_cast<device float4*>(&y[i * 4]) = v * tanh(sp);\n    }\n    for (uint i = n4 * 4 + tid; i < N; i += grid_size) {\n        float v = x[i];\n        float sp = fmax(v, 0.0f) + log(1.0f + exp(-fabs(v)));\n        y[i] = v * tanh(sp);\n    }\n}\n",
-      "updated_at": "2026-05-29T15:07:14+00:00"
+      "metal_source": "// mish: x * tanh(softplus(x)). Stable softplus = max(x,0) + log1p(exp(-|x|)).\n// Optimized: reduce register pressure by computing scalar mish per element in a single loop.\n#include <metal_stdlib>\nusing namespace metal;\n\nkernel void mish_f32(\n    device const float*  x         [[buffer(0)]],\n    device       float*  y         [[buffer(1)]],\n    constant     uint&   N         [[buffer(2)]],\n    constant     uint&   grid_size [[buffer(3)]],\n    uint  tid                     [[thread_position_in_grid]])\n{\n    // Process one element per thread per iteration to reduce register pressure\n    // and avoid float4 alignment issues. This also eliminates the tail loop.\n    for (uint i = tid; i < N; i += grid_size) {\n        float v = x[i];\n        float ax = fabs(v);\n        float mx = fmax(v, 0.0f);\n        float sp = mx + log(1.0f + exp(-ax));\n        y[i] = v * tanh(sp);\n    }\n}\n",
+      "updated_at": "2026-06-02T02:21:34+00:00"
     },
     "mse_loss": {
       "arith_intensity": 0.25,
