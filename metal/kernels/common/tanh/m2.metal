@@ -1,6 +1,8 @@
-// tanh: float4 grid-stride, memory-bound.
+// tanh: float4 grid-stride, memory-bound, with threadgroup memory tiling.
 #include <metal_stdlib>
 using namespace metal;
+
+constant uint TILE_SIZE = 1024;
 
 kernel void tanh_f32(
     device const float*  x         [[buffer(0)]],
