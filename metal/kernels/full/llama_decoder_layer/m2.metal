@@ -1,4 +1,7 @@
-// llama_decoder_layer (M2) — Fused RoPE into QKV matmul output to reduce threadgroup memory traffic
+// llama_decoder_layer (M2) — Fixed attention score computation to avoid simd_shuffle misuse.
+// The previous approach used simd_shuffle to broadcast scores per lane, but the logic for
+// distributing S=64 scores across 32 lanes was incorrect, causing massive errors.
+// Now each thread computes a single score per query position using simd_sum directly.
 #include <metal_stdlib>
 #include <metal_simdgroup>
 #include <metal_simdgroup_matrix>
@@ -119,8 +122,7 @@ kernel void llama_decoder_layer_f32(
     }
     threadgroup_barrier(mem_flags::mem_threadgroup);
 
-    // RoPE K and Q — fused into the QKV output to avoid extra threadgroup memory passes
-    // RoPE K: apply to act (which holds K)
+    // RoPE K and Q
     {
         for (uint i = 0; i < 2; ++i) {
             uint pair = t * 2 + i;
@@ -139,7 +141,6 @@ kernel void llama_decoder_layer_f32(
             act[s * 128 + col0] = k0 * cv - k1 * sv;
             act[s * 128 + col1] = k0 * sv + k1 * cv;
         }
-        // RoPE Q: apply to y (which holds Q)
         for (uint i = 0; i < 4; ++i) {
             uint pair = t * 4 + i;
             uint s   = pair / (H * (DH/2));

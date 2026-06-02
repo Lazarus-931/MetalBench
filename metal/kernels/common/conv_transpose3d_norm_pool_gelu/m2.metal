@@ -10,6 +10,11 @@ static inline float gelu_tanh(float x) {
     return 0.5f * x * (1.0f + tanh(u));
 }
 
+// One threadgroup per (n,d2,h2,w2). 32 threads = 1 simdgroup, each = 1 channel.
+// Loads a 4x4x4x16 input patch into threadgroup memory (with zero padding for
+// out-of-bounds), then performs 8 conv-transpose evaluations + LayerNorm +
+// AvgPool + GELU.
+
 kernel void conv_transpose3d_norm_pool_gelu_f32(
     device const float* x        [[buffer(0)]],
     device const float* w        [[buffer(1)]],
@@ -36,16 +41,21 @@ kernel void conv_transpose3d_norm_pool_gelu_f32(
 
     uint kk = lid3.x;
 
+    // The input patch we need: d_in = d_full - rd, where d_full in
+    // {2*d2, 2*d2+1} and rd in {0,1,2}. So d_in in {2*d2-2, ..., 2*d2+1} -> 4 values.
+    // Patch origin in input coords:
     int d_o = int(d2) * 2 - 2;
     int h_o = int(h2) * 2 - 2;
     int w_o = int(w2) * 2 - 2;
 
+    // 4*4*4*16 = 1024 floats; loaded co-operatively by 32 threads (32 each).
     threadgroup float xtile[4 * 4 * 4 * 16];
 
+    // Each thread loads 32 floats.
     for (uint i = 0; i < 32; ++i) {
-        uint idx = kk * 32 + i;
+        uint idx = kk * 32 + i;                  // 0..1023
         uint c  = idx & 15u;
-        uint t  = idx >> 4;
+        uint t  = idx >> 4;                      // 0..63 -> (dd,hh,ww) over 4x4x4
         uint ww = t & 3u;
         uint hh = (t >> 2) & 3u;
         uint dd = (t >> 4) & 3u;
@@ -68,31 +78,22 @@ kernel void conv_transpose3d_norm_pool_gelu_f32(
 
     float pool_acc = 0.0f;
 
-    // Precompute weight base pointers for each (rd, rh) to avoid recomputation
-    uint w_base_rd_vals[3];
-    for (uint rd = 0; rd < 3; ++rd) {
-        w_base_rd_vals[rd] = wk_base + rd * (Rc * Rc * Ci);
-    }
-    uint w_base_rh_vals[3][3];
-    for (uint rd = 0; rd < 3; ++rd) {
-        for (uint rh = 0; rh < 3; ++rh) {
-            w_base_rh_vals[rd][rh] = w_base_rd_vals[rd] + rh * (Rc * Ci);
-        }
-    }
-
+    // The 8 pool sub-voxels.
     for (uint pd = 0; pd < 2; ++pd) {
         for (uint ph = 0; ph < 2; ++ph) {
             for (uint pw = 0; pw < 2; ++pw) {
                 float s = bias;
+                // d_full = 2*d2 + pd; d_in = d_full - rd = 2*d2 + pd - rd
+                // Within the tile, dd = d_in - d_o = pd - rd + 2. For rd=0..2 -> dd=pd+2,pd+1,pd.
+                // So dd ranges {pd, pd+1, pd+2}. Similar for hh,ww.
                 for (uint rd = 0; rd < 3; ++rd) {
-                    uint dd = pd + 2 - rd;
+                    uint dd = pd + 2 - rd;       // always in [0,3]
                     for (uint rh = 0; rh < 3; ++rh) {
                         uint hh = ph + 2 - rh;
-                        uint w_base_rh = w_base_rh_vals[rd][rh];
                         for (uint rw = 0; rw < 3; ++rw) {
                             uint ww = pw + 2 - rw;
                             uint tile_base = ((dd * 4 + hh) * 4 + ww) * Ci;
-                            uint w_base = w_base_rh + rw * Ci;
+                            uint w_base = wk_base + ((rd * Rc + rh) * Rc + rw) * Ci;
                             float4 xv0 = *((threadgroup float4*)(xtile + tile_base + 0));
                             float4 xv1 = *((threadgroup float4*)(xtile + tile_base + 4));
                             float4 xv2 = *((threadgroup float4*)(xtile + tile_base + 8));
