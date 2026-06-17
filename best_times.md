@@ -27,6 +27,7 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `conv_transpose3d_norm_pool_gelu` | common | — | 0.393 (0.92×) | — | 3.186 (4.08×) | — |
 | `cosine_similarity` | common | — | 0.069 (11.77×) | — | 8.038 (4.98×) | — |
 | `cumprod` | common | — | 0.050 (6.02×) | — | 4.019 (1.99×) | — |
+| `cumsum` | common | — | 0.097 (3.07×) | — | 10.899 (0.73×) | — |
 | `cumsum_exclusive` | common | — | 0.059 (7.32×) | — | 11.014 (1.82×) | — |
 | `cumsum_reverse` | common | — | 0.054 (6.90×) | — | 8.021 (1.99×) | — |
 | `depthwise_conv2d` | common | — | 0.317 (18.30×) | — | 4.046 (177.20×) | — |
@@ -35,12 +36,14 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `embedding` | common | — | 0.010 (18.49×) | — | 2.999 (2.33×) | — |
 | `exp` | common | — | 0.010 (19.78×) | — | 3.006 (2.33×) | — |
 | `frobenius_norm` | common | — | 0.076 (5.10×) | — | 3.059 (8.82×) | — |
+| `gelu` | common | — | 0.016 (501.31×) | — | 3.003 (3.67×) | — |
 | `hardsigmoid` | common | — | 0.016 (487.51×) | — | 3.002 (5.00×) | — |
 | `hardswish` | common | — | 0.010 (24.19×) | — | 3.006 (2.31×) | — |
 | `hardtanh` | common | — | 0.011 (17.55×) | — | 3.004 (2.29×) | — |
 | `hinge_loss` | common | — | 0.018 (12.79×) | — | 0.023 (298.35×) | — |
 | `huber_loss` | common | — | 0.161 (49.72×) | — | 7.015 (13.69×) | — |
 | `kl_div_loss` | common | — | 0.136 (7.31×) | — | 7.042 (11.50×) | — |
+| `l1_norm` | common | — | 0.064 (6.81×) | — | 20.964 (1.14×) | — |
 | `l2_norm` | common | — | 0.063 (6.37×) | — | 20.005 (1.20×) | — |
 | `layer_norm` | common | — | 0.051 (5.92×) | — | 6.977 (1.57×) | — |
 | `leaky_relu` | common | — | 0.012 (22.82×) | — | 3.004 (5.94×) | — |
@@ -119,4 +122,4 @@ Auto-generated from `session.json` by `scripts/render_best_times.py`. Do not han
 | `resnet` | full | — | 0.161 (2.12×) | — | 3.128 (7.67×) | — |
 | `transformer_block` | full | — | 0.421 (0.90×) | — | 3.367 (8.89×) | — |
 
-_113 kernels total. Chips covered: M2 (116), M4 (105)._
+_116 kernels total. Chips covered: M2 (116), M4 (105)._
