@@ -9,10 +9,35 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+usage() {
+  cat <<'EOF'
+usage: ./bench <name> | --all | --update-md | --gputracer <name|--all> [--no-save] [-- <harness args>]
+
+  ./bench <name>                 build, run, save (default: MLX + Metal, paired)
+  ./bench <name> --mlx           MLX reference only
+  ./bench <name> --metal         Metal kernel only
+  ./bench <name> --no-save       run without writing results/session.json
+  ./bench <name> -- <args>       pass remaining args to the harness
+                                 (e.g. -- --target compute --iters 500)
+  ./bench --all                  run every kernel in the registry
+  ./bench --update-md            regenerate best_times.md from session.json
+  ./bench --gputracer <name>     capture <name>.gputrace and open it in Xcode
+  ./bench --gputracer --all      capture every kernel's .gputrace (staggered)
+  ./bench -h | --help            show this help
+EOF
+}
+
 if [ $# -lt 1 ]; then
-  echo "usage: ./bench <name> | --all | --update-md | --gputracer <name|--all> [--no-save] [-- <harness args>]" >&2
+  usage >&2
   exit 64
 fi
+
+case "$1" in
+  -h|--help|help)
+    usage
+    exit 0
+    ;;
+esac
 
 # --- bench --gputracer { <name> | --all } ---------------------------------
 if [ "$1" = "--gputracer" ]; then

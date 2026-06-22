@@ -1,0 +1,31 @@
+name: CI
+
+# Runs the GPU-free portion of the test suite on every push and PR.
+# The full benchmark suite needs an Apple Silicon Mac (Metal toolchain), so
+# the GPU-bound tests skip automatically off macOS — see tests/ for the guards.
+# This job exists to catch regressions in the harness wiring, registries, the
+# bench CLI, and the agent_steel pure-Python code that do NOT need a GPU.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  gpu-free-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install GPU-free dependencies
+        # mlx is Apple-only and pulls in the Metal stack, so it is intentionally
+        # excluded here; tests that need it skip automatically off macOS.
+        run: pip install pytest numpy pydantic
+
+      - name: Run GPU-free tests
+        run: python -m pytest tests/ -q
